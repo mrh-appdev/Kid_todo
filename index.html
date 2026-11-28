@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="每日作息榜">
-  <title>兒童每日作息與積分榜</title>
+  <meta name="apple-mobile-web-app-title" content="Kid's Task">
+  <title>Kid's Task · 兒童任務榜</title>
 
   <!-- Inline Kawaii Japanese Stationery SVG Favicon (instant display for bookmarks & tabs) -->
   <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23FFF5EA'/%3E%3Crect x='7' y='7' width='106' height='106' rx='22' fill='none' stroke='%23F08080' stroke-width='5'/%3E%3Crect x='24' y='24' width='72' height='78' rx='14' fill='%23FFFFFF' stroke='%23E7B596' stroke-width='4'/%3E%3Crect x='42' y='15' width='36' height='16' rx='8' fill='%23F6AD55' stroke='%23D68630' stroke-width='3'/%3E%3Ccircle cx='60' cy='58' r='22' fill='%23FFE082'/%3E%3Ccircle cx='52' cy='55' r='3' fill='%23594539'/%3E%3Ccircle cx='68' cy='55' r='3' fill='%23594539'/%3E%3Cellipse cx='46' cy='60' rx='3.5' ry='2.2' fill='%23F08080' opacity='0.7'/%3E%3Cellipse cx='74' cy='60' rx='3.5' ry='2.2' fill='%23F08080' opacity='0.7'/%3E%3Cpath d='M55 62 Q60 67 65 62' fill='none' stroke='%23594539' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='88' cy='86' r='16' fill='%235BB98C' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M81 86 L86 91 L96 81' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -163,6 +163,42 @@
 
     .shake-x {
       animation: shakeX 0.35s ease;
+    }
+
+    /* =========================================================================
+       UPDATE BANNER
+       ========================================================================= */
+    .update-banner {
+      display: none;
+      background: linear-gradient(135deg, #5BB98C 0%, #4A9FE5 100%);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      border: 2px solid rgba(255,255,255,0.4);
+      box-shadow: 0 6px 16px rgba(75, 160, 200, 0.25);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .update-banner.show {
+      display: flex;
+    }
+    .update-banner-text {
+      flex: 1;
+      min-width: 180px;
+      line-height: 1.35;
+    }
+    .update-banner .btn {
+      min-height: 40px;
+      padding: 8px 16px;
+      background: #FFFFFF;
+      color: #2D7D57;
+      border-bottom: 3px solid #A4DFC1;
+      font-size: 14px;
     }
 
     /* =========================================================================
@@ -331,6 +367,10 @@
       justify-content: center;
       gap: 6px;
       text-shadow: 0 2px 4px rgba(139, 69, 69, 0.2);
+    }
+    .coin-icon {
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 3px rgba(139, 69, 69, 0.25));
     }
 
     /* =========================================================================
@@ -1598,7 +1638,7 @@
           <path d="M81 86 L86 91 L96 81" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
 
-        <h2 class="wizard-title" id="wiz-s1-title">歡迎來到每日作息與積分榜 🌸</h2>
+        <h2 class="wizard-title" id="wiz-s1-title">歡迎來到 Kid's Task 兒童任務榜 🌸</h2>
         <p class="wizard-desc" id="wiz-s1-desc">請先選擇使用語言，我們會花 1 分鐘幫你建立家長密碼與小朋友檔案！</p>
 
         <div class="lang-card-grid">
@@ -1679,6 +1719,12 @@
        ======================================================================= -->
   <div id="app-main" class="app-container" style="display:none;">
 
+    <!-- UPDATE BANNER (shown when a newer build is detected) -->
+    <div id="update-banner" class="update-banner" role="alert">
+      <div class="update-banner-text" id="update-banner-text">✨ 發現新版本！點擊更新以獲得最新功能與修正。</div>
+      <button type="button" class="btn" id="btn-app-update" onclick="performAppUpdate()">🔄 立即更新</button>
+    </div>
+
     <!-- HEADER BANNER -->
     <header class="header">
       <div class="header-top-row">
@@ -1697,7 +1743,7 @@
             <circle cx="88" cy="86" r="16" fill="#5BB98C" stroke="#FFFFFF" stroke-width="3.5"/>
             <path d="M81 86 L86 91 L96 81" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <h1 class="brand-title" id="hdr-brand-title">每日作息與積分榜</h1>
+          <h1 class="brand-title" id="hdr-brand-title">兒童任務榜</h1>
         </div>
 
         <div class="header-controls">
@@ -1721,7 +1767,14 @@
 
         <div class="balance-box">
           <div class="balance-label" id="hdr-balance-lbl">可用積分</div>
-          <div class="balance-amount">🪙 <span id="balance-val">0</span></div>
+          <div class="balance-amount">
+            <svg class="coin-icon" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="28" fill="#FFD166" stroke="#E6A817" stroke-width="4"/>
+              <circle cx="32" cy="32" r="20" fill="#FFE8A3" stroke="#F0C14B" stroke-width="2"/>
+              <text x="32" y="38" text-anchor="middle" font-size="22" font-weight="900" fill="#C97A1B" font-family="Nunito, sans-serif">★</text>
+            </svg>
+            <span id="balance-val">0</span>
+          </div>
         </div>
       </div>
     </header>
@@ -1810,7 +1863,6 @@
       <!-- Parent Checklist Actions -->
       <div class="action-row">
         <button type="button" class="btn btn-primary" onclick="requireParentPin(() => openTaskModal(null))" data-i18n="btn_add_task">➕ 新增任務</button>
-        <button type="button" class="btn btn-soft" onclick="requireParentPin(resetForNewDay)" data-i18n="btn_reset_daily">🔄 重置今日每日任務</button>
       </div>
     </section>
 
@@ -1945,6 +1997,30 @@
             </label>
             <hr style="border:none; border-top:2px dashed var(--border-warm); margin:6px 0;">
             <button type="button" class="btn btn-danger-soft" style="width:100%;" onclick="resetAllData()" data-i18n="btn_factory_reset">⚠️ 重置所有資料（重新開始設定）</button>
+          </div>
+        </div>
+
+        <!-- Card 5: User Manual -->
+        <div class="card" style="grid-column: 1 / -1;">
+          <h3 style="font-size:18px; font-weight:900; margin-bottom:12px;" data-i18n="set_manual_help_title">📖 使用說明</h3>
+          <div id="user-manual-content" style="font-size:14px; font-weight:700; color:var(--text-main); line-height:1.65;">
+            <!-- Populated by JS for bilingual -->
+          </div>
+        </div>
+
+        <!-- Card 6: Bug Report, Version & Copyright -->
+        <div class="card" style="grid-column: 1 / -1;">
+          <h3 style="font-size:18px; font-weight:900; margin-bottom:12px;" data-i18n="set_about_title">ℹ️ 關於本應用</h3>
+          <p style="font-size:14px; font-weight:700; color:var(--text-muted); margin-bottom:12px;" id="app-version-display">版本 Version 3.1.0</p>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+            <button type="button" class="btn btn-soft" style="width:100%;" id="btn-bug-report" onclick="openBugReport()">
+              🐛 回報問題 / Bug Report
+            </button>
+          </div>
+          <div style="border-top:2px dashed var(--border-warm); padding-top:14px; text-align:center; font-size:13px; font-weight:700; color:var(--text-muted); line-height:1.5;">
+            <div>© 2026 Kid's Task</div>
+            <div>Designer · Mr H</div>
+            <div style="margin-top:4px; font-size:12px;">Made with 🌸 for little stars</div>
           </div>
         </div>
       </div>
@@ -2143,6 +2219,7 @@
     // 1. CONSTANTS, AVATARS, STARTER TEMPLATES & BILINGUAL DICTIONARY (zh-HK / en)
     // =========================================================================
     const STORAGE_KEY = 'kids_routine_app_v3';
+    const APP_VERSION = '3.1.0';
     const DAILY_STREAK_BONUS = 20;
     const AVATAR_OPTIONS = ['🐱', '🐰', '🐻', '🦊', '🐼', '🐶', '🐥', '🦄', '🦖', '🍓'];
 
@@ -2168,8 +2245,8 @@
 
     const I18N = {
       'zh-HK': {
-        app_title: '兒童每日作息與積分榜',
-        brand_title: '每日作息與積分榜',
+        app_title: 'Kid\'s Task · 兒童任務榜',
+        brand_title: '兒童任務榜',
         greeting_morning: '早晨，{name}！☀️',
         greeting_afternoon: '午安，{name}！🌤️',
         greeting_evening: '晚安，{name}！🌙',
@@ -2258,6 +2335,16 @@
         btn_export: '📥 匯出備份檔案 (JSON)',
         btn_import: '📤 匯入還原備份檔案',
         btn_factory_reset: '⚠️ 重置所有資料（重新開始設定）',
+        set_manual_help_title: '📖 使用說明',
+        set_about_title: 'ℹ️ 關於本應用',
+        bug_report_btn: '🐛 回報問題 / Bug Report',
+        bug_report_placeholder: '感謝回報！請將問題描述寄至設計師，或稍後透過 Google 表單提交。\n（連結即將提供）',
+        user_manual_html: `<p><strong>1. 每日任務</strong>：完成任務可獲得積分。每日任務會在午夜自動重置。</p>
+          <p><strong>2. 花丸印章</strong>：完成當日所有「每日」任務可額外獲得 +20 分。</p>
+          <p><strong>3. 獎勵小舖</strong>：用積分兌換獎勵，需家長密碼確認。</p>
+          <p><strong>4. 家長設定</strong>：管理小朋友檔案、密碼、手動加減分及備份。</p>
+          <p><strong>5. 多位小朋友</strong>：可建立多個檔案並隨時切換（需密碼）。</p>
+          <p style="margin-top:8px; color:var(--text-muted);">提示：建議定期匯出 JSON 備份，以防清除瀏覽器資料。</p>`,
         modal_pin_title: '🔐 請輸入 6 位數家長密碼',
         pin_clear: '清除',
         pin_wrong: '密碼不正確，請再試一次！',
@@ -2315,7 +2402,7 @@
         confirm_delete_kid: '確定要刪除小朋友「{name}」的檔案及所有積分紀錄嗎？此動作無法復原。',
         confirm_import: '確定要讀取備份檔「{file}」並覆蓋目前裝置的資料嗎？',
         confirm_factory_reset: '⚠️ 確定要清除所有小朋友檔案、積分、月曆與家長密碼嗎？\n完成後將回到初次使用設定畫面。',
-        wiz_s1_title: '歡迎來到每日作息與積分榜 🌸',
+        wiz_s1_title: '歡迎來到 Kid\'s Task 兒童任務榜 🌸',
         wiz_s1_desc: '請先選擇使用語言，我們會花 1 分鐘幫你設定 6 位數家長密碼與小朋友檔案！',
         wiz_s1_next: '下一步：設定 6 位數家長密碼 →',
         wiz_s1_restore: '📤 已有備份？匯入還原 (JSON)',
@@ -2334,8 +2421,8 @@
         wiz_import_need_pin: '🎉 舊版備份資料已讀取成功！\n請於下一步設定一組新的 6 位數家長密碼。'
       },
       'en': {
-        app_title: 'Kids Daily Routine & Rewards',
-        brand_title: 'Daily Routine & Rewards',
+        app_title: 'Kid\'s Task',
+        brand_title: 'Kid\'s Task',
         greeting_morning: 'Good Morning, {name}! ☀️',
         greeting_afternoon: 'Good Afternoon, {name}! 🌤️',
         greeting_evening: 'Good Evening, {name}! 🌙',
@@ -2424,6 +2511,16 @@
         btn_export: '📥 Export Backup (JSON)',
         btn_import: '📤 Import & Restore Backup',
         btn_factory_reset: '⚠️ Factory Reset (Start Over)',
+        set_manual_help_title: '📖 User Manual',
+        set_about_title: 'ℹ️ About This App',
+        bug_report_btn: '🐛 Report a Bug',
+        bug_report_placeholder: 'Thank you for the report! Please describe the issue to the designer, or submit via Google Form later.\n(Link coming soon)',
+        user_manual_html: `<p><strong>1. Daily Tasks</strong>: Complete tasks to earn points. Daily tasks auto-reset at midnight.</p>
+          <p><strong>2. Hanamaru Stamp</strong>: Finish all "Daily" tasks for the day to earn an extra +20 pts bonus.</p>
+          <p><strong>3. Reward Store</strong>: Redeem points for rewards (requires Parent PIN).</p>
+          <p><strong>4. Parent Settings</strong>: Manage kid profiles, PIN, manual points, and backups.</p>
+          <p><strong>5. Multiple Kids</strong>: Create several profiles and switch anytime (PIN required).</p>
+          <p style="margin-top:8px; color:var(--text-muted);">Tip: Export a JSON backup regularly in case browser data is cleared.</p>`,
         modal_pin_title: '🔐 Enter 6-Digit Parent PIN',
         pin_clear: 'Clear',
         pin_wrong: 'Incorrect PIN. Please try again!',
@@ -2481,7 +2578,7 @@
         confirm_delete_kid: 'Delete kid profile "{name}" and all their points & history? This cannot be undone.',
         confirm_import: 'Restore backup "{file}" and replace all current data on this device?',
         confirm_factory_reset: '⚠️ Erase all kid profiles, points, calendar history, and Parent PIN?\nYou will return to the First-Time Setup Wizard.',
-        wiz_s1_title: 'Welcome to Daily Routine & Rewards 🌸',
+        wiz_s1_title: 'Welcome to Kid\'s Task 🌸',
         wiz_s1_desc: 'Choose your language to set up your 6-digit Parent PIN and first kid profile!',
         wiz_s1_next: 'Next: Set 6-Digit Parent PIN →',
         wiz_s1_restore: '📤 Restore from Backup (JSON)',
@@ -2586,6 +2683,7 @@
     // =========================================================================
     let state = {
       version: 3,
+      appVersion: APP_VERSION,
       lang: 'zh-HK',
       soundEnabled: true,
       pinHash: '',
@@ -2678,7 +2776,7 @@
           // Inject Blob-based Web App Manifest with PNG icons
           const manifestObj = {
             name: t('app_title'),
-            short_name: state.lang === 'en' ? 'Daily Routine' : '每日作息榜',
+            short_name: state.lang === 'en' ? 'Kid\'s Task' : '兒童任務榜',
             start_url: location.href.split('#')[0],
             display: 'standalone',
             background_color: '#FFF9F2',
@@ -3190,6 +3288,7 @@
       }
 
       state.version = 3;
+      state.appVersion = APP_VERSION;
       state.pinHash = wizardPendingPinHash;
       state.kids = wizardPendingKids;
       state.activeKidId = state.kids[0].id;
@@ -3308,6 +3407,7 @@
         }
         state = {
           version: 3,
+          appVersion: parsed.appVersion || '3.0.0',
           lang: parsed.lang === 'en' ? 'en' : 'zh-HK',
           soundEnabled: parsed.soundEnabled !== false,
           pinHash: parsed.pinHash,
@@ -3360,6 +3460,32 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function checkForAppUpdate() {
+      const banner = document.getElementById('update-banner');
+      const textEl = document.getElementById('update-banner-text');
+      if (!banner || !textEl) return;
+      // Show banner if stored appVersion is older than the current build
+      if (state.appVersion && state.appVersion !== APP_VERSION) {
+        textEl.textContent = state.lang === 'en'
+          ? `✨ New version ${APP_VERSION} available! (You have ${state.appVersion}) Tap Update for the latest features & fixes.`
+          : `✨ 發現新版本 ${APP_VERSION}！（目前 ${state.appVersion}）點擊更新以獲得最新功能與修正。`;
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+
+    function performAppUpdate() {
+      // Smooth update: mark current build as seen, persist, then reload
+      state.appVersion = APP_VERSION;
+      saveData();
+      playSound('check');
+      // Small delay so the user sees the button feedback before refresh
+      setTimeout(() => {
+        location.reload();
+      }, 180);
     }
 
     function checkAutoReset() {
@@ -4219,11 +4345,36 @@
           <div style="display:flex; gap:6px; align-items:center;">
             ${!isActive ? `<button type="button" class="btn btn-soft btn-sm" onclick="switchActiveKid('${kid.id}')">${escapeHtml(t('btn_switch'))}</button>` : ''}
             <button type="button" class="icon-btn" title="${escapeHtml(t('btn_edit'))}" onclick="openKidFormModal('${kid.id}')">✏️</button>
-            <button type="button" class="icon-btn" title="${escapeHtml(t('btn_delete'))}" onclick="confirmDeleteKid('${kid.id}')">🗑️</button>
+            <button type="button" class="icon-btn" title="${escapeHtml(t('btn_delete'))}" onclick="requireParentPin(() => confirmDeleteKid('${kid.id}'))">🗑️</button>
           </div>
         `;
         list.appendChild(row);
       });
+
+      // User manual (bilingual HTML)
+      const manualEl = document.getElementById('user-manual-content');
+      if (manualEl) {
+        manualEl.innerHTML = t('user_manual_html');
+      }
+
+      // Version display
+      const verEl = document.getElementById('app-version-display');
+      if (verEl) {
+        verEl.textContent = state.lang === 'en'
+          ? `Version ${APP_VERSION}`
+          : `版本 Version ${APP_VERSION}`;
+      }
+
+      // Bug report button label
+      const bugBtn = document.getElementById('btn-bug-report');
+      if (bugBtn) {
+        bugBtn.textContent = t('bug_report_btn');
+      }
+    }
+
+    function openBugReport() {
+      showAlert(t('bug_report_placeholder'), '🐛');
+      // Future: window.open('https://forms.gle/YOUR_FORM_ID', '_blank');
     }
 
     function openKidFormModal(kidId) {
@@ -4359,6 +4510,7 @@
       try {
         const backupPayload = {
           version: 3,
+          appVersion: APP_VERSION,
           exportDate: new Date().toISOString(),
           lang: state.lang,
           soundEnabled: state.soundEnabled,
@@ -4406,6 +4558,7 @@
           if (parsed && Array.isArray(parsed.kids) && parsed.kids.length > 0) {
             migratedState = {
               version: 3,
+              appVersion: parsed.appVersion || APP_VERSION,
               lang: parsed.lang === 'en' ? 'en' : (state.lang || 'zh-HK'),
               soundEnabled: parsed.soundEnabled !== false,
               pinHash: isValidSha256(parsed.pinHash) ? parsed.pinHash : state.pinHash,
@@ -4437,6 +4590,7 @@
             });
             migratedState = {
               version: 3,
+              appVersion: APP_VERSION,
               lang: state.lang || 'zh-HK',
               soundEnabled: true,
               pinHash: isValidSha256(state.pinHash) ? state.pinHash : '',
@@ -4495,6 +4649,7 @@
         const keptLang = state.lang;
         state = {
           version: 3,
+          appVersion: APP_VERSION,
           lang: keptLang,
           soundEnabled: true,
           pinHash: '',
@@ -4533,6 +4688,7 @@
       renderRewards();
       renderHistory();
       renderSettings();
+      checkForAppUpdate();
     }
 
     // Check midnight/weekly/monthly rollover when returning to browser tab
