@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="每日作息">
+  <title>兒童每日作息、月曆與積分獎勵系統</title>
+  
+  <!-- Inline Data Web Manifest for PWA Home Screen Installation -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%E5%85%96%E7%AB%A5%E6%AF%8F%E6%97%A5%E4%BD%9C%E6%81%AF%E3%80%81%E6%9C%88%E6%9B%86%E8%88%87%E7%8D%8E%E5%8B%B5%E7%B3%BB%E7%B5%B1%22%2C%22short_name%22%3A%22%E6%AF%8F%E6%97%A5%E4%BD%9C%E6%81%AF%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%234f46e5%22%7D">
+  
+  <!-- Inline SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='12' y='24' width='76' height='60' rx='12' fill='%231e3a8a'/><rect x='18' y='28' width='64' height='50' rx='6' fill='%2360a5fa' opacity='0.6'/><path d='M 6 82 L 94 82 C 96 82 98 84 98 87 L 98 88 C 98 92 94 95 90 95 L 10 95 C 6 95 2 92 2 88 L 2 87 C 2 84 4 82 6 82 Z' fill='%23c084fc' stroke='%231e1b4b' stroke-width='3'/><rect x='24' y='6' width='52' height='74' rx='4' fill='%23ffffff' stroke='%231e3a8a' stroke-width='3'/><text x='50' y='24' font-family='sans-serif' font-weight='900' font-size='14' fill='%234338ca' text-anchor='middle'>TASK</text><rect x='30' y='32' width='12' height='12' fill='%2384cc16' rx='2'/><line x1='48' y1='35' x2='68' y2='35' stroke='%2393c5fd' stroke-width='4' stroke-linecap='round'/><line x1='48' y1='41' x2='60' y2='41' stroke='%2393c5fd' stroke-width='3' stroke-linecap='round'/><rect x='30' y='52' width='12' height='12' fill='%2384cc16' rx='2'/><line x1='48' y1='55' x2='68' y2='55' stroke='%2393c5fd' stroke-width='4' stroke-linecap='round'/><line x1='48' y1='61' x2='60' y2='61' stroke='%2393c5fd' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='0' y='0' width='100' height='100' rx='22' fill='%234f46e5'/><rect x='12' y='24' width='76' height='60' rx='12' fill='%231e3a8a'/><rect x='18' y='28' width='64' height='50' rx='6' fill='%2360a5fa' opacity='0.6'/><path d='M 6 82 L 94 82 C 96 82 98 84 98 87 L 98 88 C 98 92 94 95 90 95 L 10 95 C 6 95 2 92 2 88 L 2 87 C 2 84 4 82 6 82 Z' fill='%23c084fc' stroke='%231e1b4b' stroke-width='3'/><rect x='24' y='6' width='52' height='74' rx='4' fill='%23ffffff' stroke='%231e3a8a' stroke-width='3'/><text x='50' y='24' font-family='sans-serif' font-weight='900' font-size='14' fill='%234338ca' text-anchor='middle'>TASK</text><rect x='30' y='32' width='12' height='12' fill='%2384cc16' rx='2'/><line x1='48' y1='35' x2='68' y2='35' stroke='%2393c5fd' stroke-width='4' stroke-linecap='round'/><line x1='48' y1='41' x2='60' y2='41' stroke='%2393c5fd' stroke-width='3' stroke-linecap='round'/><rect x='30' y='52' width='12' height='12' fill='%2384cc16' rx='2'/><line x1='48' y1='55' x2='68' y2='55' stroke='%2393c5fd' stroke-width='4' stroke-linecap='round'/><line x1='48' y1='61' x2='60' y2='61' stroke='%2393c5fd' stroke-width='3' stroke-linecap='round'/></svg>">
+
+  <style>
+    /* CSS Custom Properties & Mobile Reset */
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --danger: #f43f5e;
+      --danger-light: #fff1f2;
+      --sky: #0284c7;
+      --purple: #8b5cf6;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 12px 12px calc(28px + env(safe-area-inset-bottom)) 12px;
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Particle Canvas Overlay */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Header Banner */
+    .header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+      color: white;
+      padding: 20px 16px;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.35);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-info h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-logo-icon {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .user-greeting {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fef08a;
+      line-height: 1.3;
+    }
+
+    .header-subtitle {
+      font-size: 0.72rem;
+      opacity: 0.9;
+    }
+
+    .balance-box {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 12px;
+      border-radius: 16px;
+      text-align: center;
+      min-width: 90px;
+      flex-shrink: 0;
+    }
+
+    .balance-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .balance-amount {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #fef08a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* Tab Navigation */
+    .tabs {
+      display: flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      gap: 2px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 62px;
+      padding: 8px 2px;
+      border: none;
+      background: transparent;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--card-bg);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* Progress Card */
+    .progress-card {
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .bonus-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--success-light);
+      color: var(--success);
+      padding: 3px 8px;
+      border-radius: 20px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      display: none;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      border-radius: 10px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Section Cards & Tasks */
+    .section-card {
+      background: var(--card-bg);
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title.morning { color: var(--warning); }
+    .section-title.afternoon { color: var(--sky); }
+    .section-title.evening { color: var(--purple); }
+
+    .section-counter {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      transition: all 0.2s ease;
+      min-height: 48px;
+    }
+
+    .task-item.checked {
+      background: var(--success-light);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .task-item.checked .checkbox {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .checkbox::after {
+      content: "✓";
+      font-size: 14px;
+      font-weight: 900;
+      display: none;
+    }
+
+    .task-item.checked .checkbox::after {
+      display: block;
+    }
+
+    .task-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .task-item.checked .task-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pts-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .task-item.checked .pts-tag {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    /* Frequency Filters & Badges */
+    .freq-filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .freq-btn {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .freq-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+    }
+
+    .freq-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+
+    .freq-badge.daily { background: #e0e7ff; color: #4338ca; }
+    .freq-badge.weekly { background: #fef3c7; color: #b45309; }
+    .freq-badge.monthly { background: #fae8ff; color: #6b21a8; }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      color: var(--danger);
+    }
+
+    /* CALENDAR VIEW STYLES */
+    .calendar-card {
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .calendar-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 6px;
+    }
+
+    .cal-month-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      flex: 1;
+    }
+
+    .btn-cal-nav {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-cal-today {
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-day {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 56px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .cal-day:active {
+      transform: scale(0.96);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border: 2px solid var(--primary);
+      background: var(--primary-light);
+    }
+
+    .cal-day.has-data {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    .cal-day-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .cal-day.today .cal-day-num {
+      color: var(--primary);
+    }
+
+    .cal-day-indicators {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      margin-top: 2px;
+    }
+
+    .cal-star {
+      font-size: 0.68rem;
+      line-height: 1;
+    }
+
+    .cal-pts-badge {
+      font-size: 0.6rem;
+      font-weight: 800;
+      background: #d1fae5;
+      color: #047857;
+      padding: 1px 3px;
+      border-radius: 4px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: #e0e7ff;
+      color: var(--primary);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Reward Store View */
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .rewards-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .reward-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reward-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reward-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .reward-details h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .reward-cost {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--warning);
+    }
+
+    .btn-redeem {
+      width: 100%;
+      padding: 9px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-redeem:disabled {
+      background: #e2e8f0;
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    /* History Log */
+    .history-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-date {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    .history-change.positive { color: var(--success); font-weight: 700; }
+    .history-change.negative { color: var(--danger); font-weight: 700; }
+
+    /* Modals & Popups */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-list-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .modal-list-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Particle Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- HEADER BANNER -->
+  <header class="header">
+    <div class="header-info">
+      <div id="user-greeting" class="user-greeting">早晨，小寶貝！☀️</div>
+      <h1>
+        <svg class="header-logo-icon" viewBox="0 0 100 100">
+          <rect x="12" y="24" width="76" height="60" rx="12" fill="#1e3a8a"/>
+          <rect x="18" y="28" width="64" height="50" rx="6" fill="#60a5fa" opacity="0.6"/>
+          <path d="M 6 82 L 94 82 C 96 82 98 84 98 87 L 98 88 C 98 92 94 95 90 95 L 10 95 C 6 95 2 92 2 88 L 2 87 C 2 84 4 82 6 82 Z" fill="#c084fc" stroke="#1e1b4b" stroke-width="3"/>
+          <rect x="24" y="6" width="52" height="74" rx="4" fill="#ffffff" stroke="#1e3a8a" stroke-width="3"/>
+          <text x="50" y="24" font-family="-apple-system, sans-serif" font-weight="900" font-size="14" fill="#4338ca" text-anchor="middle" letter-spacing="0.5">TASK</text>
+          <rect x="30" y="32" width="12" height="12" fill="#84cc16" rx="2"/>
+          <line x1="48" y1="35" x2="68" y2="35" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="41" x2="60" y2="41" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+          <rect x="30" y="52" width="12" height="12" fill="#84cc16" rx="2"/>
+          <line x1="48" y1="55" x2="68" y2="55" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="61" x2="60" y2="61" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        每日作息與積分榜 🚀
+      </h1>
+      <p class="header-subtitle">完成每日作息，賺取積分換獎勵！</p>
+    </div>
+    <div class="balance-box">
+      <div class="balance-label">可用積分</div>
+      <div class="balance-amount">🪙 <span id="balance-val">0</span></div>
+    </div>
+  </header>
+
+  <!-- TAB NAVIGATION -->
+  <div class="tabs">
+    <button type="button" id="btn-tab-checklist" class="tab-btn active" onclick="switchTab('checklist')">
+      📋 每日任務
+    </button>
+    <button type="button" id="btn-tab-calendar" class="tab-btn" onclick="switchTab('calendar')">
+      📅 任務月曆
+    </button>
+    <button type="button" id="btn-tab-store" class="tab-btn" onclick="switchTab('store')">
+      🎁 獎勵小舖
+    </button>
+    <button type="button" id="btn-tab-history" class="tab-btn" onclick="switchTab('history')">
+      📜 兌換紀錄
+    </button>
+    <button type="button" id="btn-tab-settings" class="tab-btn" onclick="requireParentPin(() => switchTab('settings'))">
+      ⚙️ 家長設定
+    </button>
+  </div>
+
+  <!-- TAB 1: DAILY CHECKLIST -->
+  <div id="tab-checklist" class="tab-content">
+    <!-- Frequency Filter Pills -->
+    <div class="freq-filters" id="freq-filters">
+      <button type="button" class="freq-btn active" onclick="setFreqFilter('all')">全部任務</button>
+      <button type="button" class="freq-btn" onclick="setFreqFilter('daily')">☀️ 每日任務</button>
+      <button type="button" class="freq-btn" onclick="setFreqFilter('weekly')">📆 每週任務</button>
+      <button type="button" class="freq-btn" onclick="setFreqFilter('monthly')">🗓️ 每月任務</button>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-title">完成進度</span>
+        <span id="bonus-badge" class="bonus-badge">🔥 全完成獎勵 +20分！</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progress-bar-fill" class="progress-bar-fill"></div>
+      </div>
+      <div class="progress-sub">
+        <span id="progress-text">已完成 0/0 項</span>
+        <span id="today-points-text" style="font-weight:700; color:var(--primary);">獲得 0 分</span>
+      </div>
+    </div>
+
+    <!-- Task Categories -->
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-title morning">☀️ 早晨時段</span>
+        <span class="section-counter" id="morning-counter">0/0</span>
+      </div>
+      <div id="morning-tasks" class="task-list"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-title afternoon">🌤️ 下午時段</span>
+        <span class="section-counter" id="afternoon-counter">0/0</span>
+      </div>
+      <div id="afternoon-tasks" class="task-list"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-title evening">🌙 晚上時段</span>
+        <span class="section-counter" id="evening-counter">0/0</span>
+      </div>
+      <div id="evening-tasks" class="task-list"></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-row">
+      <button type="button" class="btn btn-secondary" onclick="requireParentPin(openAddTaskModal)">➕ 新增任務</button>
+      <button type="button" class="btn btn-success" onclick="requireParentPin(resetForNewDay)">🔄 重置每日任務</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: CALENDAR VIEW -->
+  <div id="tab-calendar" class="tab-content" style="display: none;">
+    <div class="calendar-card">
+      <div class="calendar-nav">
+        <button type="button" class="btn-cal-nav" onclick="changeCalMonth(-1)">◀ 上個月</button>
+        <div class="cal-month-title" id="cal-month-title">2026 年 11 月</div>
+        <button type="button" class="btn-cal-nav btn-cal-today" onclick="jumpCalToday()">今日</button>
+        <button type="button" class="btn-cal-nav" onclick="changeCalMonth(1)">下個月 ▶</button>
+      </div>
+
+      <div class="calendar-weekdays">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: REWARD STORE -->
+  <div id="tab-store" class="tab-content" style="display: none;">
+    <div class="section-card" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div>
+        <h3 style="font-size:0.95rem; font-weight:800;">獎勵兌換清單 🎁</h3>
+        <p style="font-size:0.75rem; color:var(--text-muted);">積攢足夠分數，向家長換取獎賞！</p>
+      </div>
+      <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="requireParentPin(openAddRewardModal)">➕ 新增獎勵</button>
+    </div>
+
+    <div id="rewards-grid" class="rewards-grid"></div>
+  </div>
+
+  <!-- TAB 4: HISTORY -->
+  <div id="tab-history" class="tab-content" style="display: none;">
+    <div class="history-card">
+      <h3 style="font-size:0.95rem; font-weight:800;">積分與兌換歷程 📜</h3>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: PARENT SETTINGS -->
+  <div id="tab-settings" class="tab-content" style="display: none;">
+    <div class="section-card">
+      <h3 style="font-size:0.95rem; font-weight:800; margin-bottom:12px;">⚙️ 家長管理設定</h3>
+      
+      <!-- User Name Settings -->
+      <div class="input-group">
+        <label>小朋友暱稱（顯示於主頁打招呼）</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="input-user-name" placeholder="例如：小寶貝、仔仔">
+          <button type="button" class="btn btn-secondary" style="width:auto; padding:0 16px; white-space:nowrap;" onclick="saveUserName()">儲存暱稱</button>
+        </div>
+      </div>
+
+      <!-- PIN Settings -->
+      <div class="input-group" style="margin-top:14px;">
+        <label>修改家長 4 位數 PIN 碼</label>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="input-new-pin" maxlength="4" placeholder="輸入 4 位新密碼" inputmode="numeric">
+          <button type="button" class="btn btn-secondary" style="width:auto; padding:0 16px; white-space:nowrap;" onclick="changeParentPin()">更新密碼</button>
+        </div>
+      </div>
+
+      <!-- Manual Points Adjustment -->
+      <div class="input-group" style="margin-top:14px;">
+        <label>手動調整積分餘額</label>
+        <div style="display:flex; gap:8px;">
+          <input type="number" id="input-manual-pts" placeholder="例如：+10 或 -10">
+          <button type="button" class="btn btn-secondary" style="width:auto; padding:0 16px; white-space:nowrap;" onclick="adjustPointsManual()">調整積分</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Backup & Restore Section -->
+    <div class="section-card" style="margin-top:14px;">
+      <h3 style="font-size:0.95rem; font-weight:800; margin-bottom:12px;">📦 數據備份與還原 (Backup & Restore)</h3>
+      <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:14px;">
+        匯出備份檔案可在清除瀏覽器資料或更換手機/平板時，隨時重新匯入還原完整作息、積分、月曆與紀錄。
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="btn btn-secondary" onclick="exportData()" style="width:100%;">
+          📥 匯出備份資料 (JSON 檔案)
+        </button>
+        <label class="btn btn-secondary" style="width:100%; text-align:center; cursor:pointer; margin:0;">
+          📤 匯入還原資料
+          <input type="file" id="input-import-file" accept=".json,.txt,application/json" style="display:none;" onchange="importData(event)">
+        </label>
+      </div>
+    </div>
+
+    <div class="section-card" style="margin-top:14px;">
+      <div style="padding-top:4px;">
+        <button type="button" class="btn" style="background:var(--danger-light); color:var(--danger); width:100%;" onclick="resetAllData()">⚠️ 重置所有數據（恢復出廠預設）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD TASK -->
+  <div id="modal-task" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>新增自訂任務</h3>
+        <button type="button" onclick="closeModal('modal-task')" style="border:none;background:none;font-size:1.2rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="input-group">
+        <label>任務名稱</label>
+        <input type="text" id="input-task-name" placeholder="例如：幫忙洗碗">
+      </div>
+      <div class="input-group">
+        <label>時段分類</label>
+        <select id="input-task-cat">
+          <option value="Morning">☀️ 早晨時段</option>
+          <option value="Afternoon">🌤️ 下午時段</option>
+          <option value="Evening">🌙 晚上時段</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>重複週期</label>
+        <select id="input-task-freq">
+          <option value="daily">☀️ 每日重複 (每日午夜重置)</option>
+          <option value="weekly">📆 每週重複 (每週一午夜重置)</option>
+          <option value="monthly">🗓️ 每月重複 (每月1號午夜重置)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>獲得分數</label>
+        <input type="number" id="input-task-pts" value="5" min="1" max="100">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-task')">取消</button>
+        <button type="button" class="btn btn-success" onclick="saveCustomTask()">儲存任務</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ENTER PIN -->
+  <div id="modal-pin" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔒 請輸入家長 PIN 碼</h3>
+        <button type="button" onclick="closeModal('modal-pin')" style="border:none;background:none;font-size:1.2rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="input-group">
+        <label>4 位數家長密碼</label>
+        <input type="password" id="input-pin-code" maxlength="4" placeholder="請輸入 4 位家長密碼" inputmode="numeric" onkeyup="if(event.key==='Enter') submitPinCheck()">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-pin')">取消</button>
+        <button type="button" class="btn btn-success" onclick="submitPinCheck()">確認解鎖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD REWARD -->
+  <div id="modal-reward" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>新增自訂獎勵</h3>
+        <button type="button" onclick="closeModal('modal-reward')" style="border:none;background:none;font-size:1.2rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="input-group">
+        <label>獎勵名稱</label>
+        <input type="text" id="input-reward-name" placeholder="例如：吃一盒雪糕">
+      </div>
+      <div class="input-group">
+        <label>所需積分</label>
+        <input type="number" id="input-reward-cost" value="50" min="5" max="1000">
+      </div>
+      <div class="input-group">
+        <label>圖示 (Emoji)</label>
+        <select id="input-reward-icon">
+          <option value="🍦">🍦 甜品雪糕</option>
+          <option value="📱">📱 電視/平板</option>
+          <option value="🎮">🎮 遊戲玩具</option>
+          <option value="🌳">🌳 戶外活動</option>
+          <option value="🎬">🎬 看電影</option>
+          <option value="⭐️">⭐️ 特別獎賞</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-reward')">取消</button>
+        <button type="button" class="btn btn-success" onclick="saveCustomReward()">儲存獎勵</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CALENDAR DAY DETAIL -->
+  <div id="modal-day-detail" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-day-title">日期紀錄</h3>
+        <button type="button" onclick="closeModal('modal-day-detail')" style="border:none;background:none;font-size:1.2rem;cursor:pointer;">✕</button>
+      </div>
+      <div id="modal-day-content"></div>
+      <div style="margin-top:16px;">
+        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="closeModal('modal-day-detail')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM ALERT NOTIFICATION -->
+  <div id="modal-alert" class="modal-overlay">
+    <div class="modal-box" style="text-align:center;">
+      <div id="alert-icon" style="font-size:2.5rem; margin-bottom:8px;">💡</div>
+      <div id="alert-msg" style="font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:16px; white-space:pre-wrap;"></div>
+      <button type="button" class="btn btn-success" style="width:100%;" onclick="closeModal('modal-alert')">好的</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM CONFIRM DIALOG -->
+  <div id="modal-confirm" class="modal-overlay">
+    <div class="modal-box" style="text-align:center;">
+      <div id="confirm-icon" style="font-size:2.5rem; margin-bottom:8px;">❓</div>
+      <div id="confirm-msg" style="font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:16px; white-space:pre-wrap;"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-confirm')">取消</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn" style="background:var(--danger); color:white;">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Pure JS Hash (FNV-1a) for 100% offline file:// protocol compatibility on iOS/Android
+    function hashPin(pin) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < pin.length; i++) {
+        h = Math.imul(h ^ pin.charCodeAt(i), 0x01000193);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const DEFAULT_PIN_HASH = hashPin('0000'); // Hash for PIN "0000"
+
+    const DEFAULT_TASKS = [
+      { id: '1', name: '整理床鋪', category: 'Morning', frequency: 'daily', points: 5, checked: false },
+      { id: '2', name: '刷牙洗臉', category: 'Morning', frequency: 'daily', points: 5, checked: false },
+      { id: '3', name: '吃完早餐', category: 'Morning', frequency: 'daily', points: 5, checked: false },
+      { id: '4', name: '完成學校功課', category: 'Afternoon', frequency: 'daily', points: 15, checked: false },
+      { id: '5', name: '閱讀 15 分鐘', category: 'Afternoon', frequency: 'daily', points: 10, checked: false },
+      { id: '6', name: '整理大掃除/抽屜', category: 'Afternoon', frequency: 'weekly', points: 40, checked: false },
+      { id: '7', name: '整理書包與明日用品', category: 'Evening', frequency: 'daily', points: 10, checked: false },
+      { id: '8', name: '刷牙與換睡衣', category: 'Evening', frequency: 'daily', points: 5, checked: false },
+      { id: '9', name: '換洗床單與枕頭套', category: 'Evening', frequency: 'monthly', points: 120, checked: false }
+    ];
+
+    const DEFAULT_REWARDS = [
+      { id: 'r1', name: '額外 15 分鐘看電視/平板', cost: 35, icon: '📱' },
+      { id: 'r2', name: '挑選週末家庭電影', cost: 100, icon: '🎬' },
+      { id: 'r3', name: '前往公園特別遊戲', cost: 150, icon: '🌳' },
+      { id: 'r4', name: '美味雪糕 / 甜品乙份', cost: 60, icon: '🍦' },
+      { id: 'r5', name: '小型玩具 / 禮物獎賞', cost: 500, icon: '🎮' }
+    ];
+
+    let currentFreqFilter = 'all';
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+
+    let state = {
+      userName: '小寶貝',
+      tasks: [],
+      rewards: [],
+      balance: 0,
+      todayEarned: 0,
+      streakEarned: false,
+      history: [],
+      dailyHistory: {},
+      lastDailyReset: '',
+      lastWeeklyReset: '',
+      lastMonthlyReset: ''
+    };
+
+    let pendingAction = null;
+    let confirmCallback = null;
+
+    // Custom Modal Alert & Confirm replacements (Strict compliance: No alert() or confirm())
+    function showAlert(msg, icon = '💡') {
+      document.getElementById('alert-icon').textContent = icon;
+      document.getElementById('alert-msg').textContent = msg;
+      document.getElementById('modal-alert').classList.add('active');
+    }
+
+    function showConfirm(msg, onOk, icon = '❓') {
+      document.getElementById('confirm-icon').textContent = icon;
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = onOk;
+      document.getElementById('confirm-ok-btn').onclick = function() {
+        closeModal('modal-confirm');
+        if (confirmCallback) confirmCallback();
+      };
+      document.getElementById('modal-confirm').classList.add('active');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getLocalDateStr(d = new Date()) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function getLocalMondayStr(d = new Date()) {
+      const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = date.getDay();
+      const diff = date.getDate() - (day === 0 ? 6 : day - 1);
+      const monday = new Date(date.setDate(diff));
+      return getLocalDateStr(monday);
+    }
+
+    function getLocalMonthStr(d = new Date()) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      return `${year}-${month}`;
+    }
+
+    function getDailyRecord(dateStr) {
+      if (!state.dailyHistory) state.dailyHistory = {};
+      if (!state.dailyHistory[dateStr]) {
+        state.dailyHistory[dateStr] = {
+          pointsEarned: 0,
+          completedTasks: [],
+          redeemedRewards: []
+        };
+      }
+      return state.dailyHistory[dateStr];
+    }
+
+    function renderGreeting() {
+      const name = state.userName || '小寶貝';
+      const hour = new Date().getHours();
+      let greeting = '';
+      
+      if (hour >= 5 && hour < 12) {
+        greeting = `早晨，${name}！☀️`;
+      } else if (hour >= 12 && hour < 18) {
+        greeting = `午安，${name}！🌤️`;
+      } else {
+        greeting = `晚安，${name}！🌙`;
+      }
+
+      const el = document.getElementById('user-greeting');
+      if (el) el.textContent = greeting;
+
+      const nameInput = document.getElementById('input-user-name');
+      if (nameInput) nameInput.value = name;
+    }
+
+    function saveUserName() {
+      const input = document.getElementById('input-user-name').value.trim();
+      state.userName = input || '小寶貝';
+      saveData();
+      renderGreeting();
+      showAlert('✅ 小朋友暱稱已成功更新！', '👤');
+    }
+
+    function setFreqFilter(freq) {
+      currentFreqFilter = freq;
+      document.querySelectorAll('.freq-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.querySelector(`.freq-btn[onclick="setFreqFilter('${freq}')"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+      renderAll();
+    }
+
+    function checkAutoReset() {
+      const now = new Date();
+      const todayStr = getLocalDateStr(now);
+      const mondayStr = getLocalMondayStr(now);
+      const monthStr = getLocalMonthStr(now);
+
+      let updated = false;
+
+      if (!state.lastDailyReset) state.lastDailyReset = todayStr;
+      if (!state.lastWeeklyReset) state.lastWeeklyReset = mondayStr;
+      if (!state.lastMonthlyReset) state.lastMonthlyReset = monthStr;
+
+      if (state.lastDailyReset !== todayStr) {
+        state.tasks.forEach(t => {
+          if (!t.frequency || t.frequency === 'daily') t.checked = false;
+        });
+        state.lastDailyReset = todayStr;
+        state.todayEarned = 0;
+        state.streakEarned = false;
+        updated = true;
+      }
+
+      if (state.lastWeeklyReset !== mondayStr) {
+        state.tasks.forEach(t => {
+          if (t.frequency === 'weekly') t.checked = false;
+        });
+        state.lastWeeklyReset = mondayStr;
+        updated = true;
+      }
+
+      if (state.lastMonthlyReset !== monthStr) {
+        state.tasks.forEach(t => {
+          if (t.frequency === 'monthly') t.checked = false;
+        });
+        state.lastMonthlyReset = monthStr;
+        updated = true;
+      }
+
+      if (updated) saveData();
+    }
+
+    // --- PARENT PIN VERIFICATION ---
+    function requireParentPin(actionCallback) {
+      pendingAction = actionCallback;
+      document.getElementById('input-pin-code').value = '';
+      document.getElementById('modal-pin').classList.add('active');
+      setTimeout(() => document.getElementById('input-pin-code').focus(), 200);
+    }
+
+    function submitPinCheck() {
+      const input = document.getElementById('input-pin-code').value.trim();
+      const savedHash = localStorage.getItem('parent_pin_hash') || DEFAULT_PIN_HASH;
+
+      if (hashPin(input) === savedHash) {
+        closeModal('modal-pin');
+        if (pendingAction) {
+          const act = pendingAction;
+          pendingAction = null;
+          act();
+        }
+      } else {
+        showAlert('🔒 家長 PIN 碼不正確！', '❌');
+      }
+    }
+
+    function changeParentPin() {
+      const newPin = document.getElementById('input-new-pin').value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        return showAlert('請輸入 4 位數字密碼', '⚠️');
+      }
+      localStorage.setItem('parent_pin_hash', hashPin(newPin));
+      document.getElementById('input-new-pin').value = '';
+      showAlert('✅ 家長密碼已更新！', '🔒');
+    }
+
+    function adjustPointsManual() {
+      const val = parseInt(document.getElementById('input-manual-pts').value);
+      if (isNaN(val) || val === 0) return showAlert('請輸入有效的加減分數', '⚠️');
+      state.balance = Math.max(0, state.balance + val);
+      addHistoryLog(`⚙️ 家長手動調整積分`, `${val > 0 ? '+' : ''}${val} 分`);
+      document.getElementById('input-manual-pts').value = '';
+      renderAll();
+      showAlert('✅ 積分餘額已更新！', '🪙');
+    }
+
+    // --- DATA EXPORT & IMPORT ---
+    function exportData() {
+      try {
+        const pinHash = localStorage.getItem('parent_pin_hash') || DEFAULT_PIN_HASH;
+        const backupPayload = {
+          version: 2,
+          exportDate: new Date().toISOString(),
+          pinHash: pinHash,
+          state: state
+        };
+        const jsonStr = JSON.stringify(backupPayload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        
+        const dateTag = getLocalDateStr();
+        const fileName = `kids_routine_backup_${dateTag}.json`;
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showAlert(`📦 數據備份完成！\n檔案「${fileName}」已成功下載儲存至您的裝置。`, '📥');
+      } catch (err) {
+        showAlert('❌ 匯出資料失敗：' + err.message, '⚠️');
+      }
+    }
+
+    function importData(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const content = e.target.result;
+          let parsed;
+          try {
+            parsed = JSON.parse(content);
+          } catch (jsonErr) {
+            throw new Error('檔案非有效的 JSON 格式，請確認上傳正確的備份檔。');
+          }
+
+          let importedState = null;
+          let importedPinHash = null;
+
+          if (parsed && parsed.state && Array.isArray(parsed.state.tasks)) {
+            importedState = parsed.state;
+            importedPinHash = parsed.pinHash;
+          } else if (parsed && Array.isArray(parsed.tasks)) {
+            importedState = parsed;
+          } else {
+            throw new Error('備份檔結構不符，未能識別作息數據。');
+          }
+
+          if (!Array.isArray(importedState.tasks) || !Array.isArray(importedState.rewards)) {
+            throw new Error('備份資料不完整，缺少任務或獎勵項目。');
+          }
+
+          showConfirm(`⚠️ 確定要讀取檔案「${file.name}」並還原資料嗎？\n現有的作息與積分紀錄將會被覆蓋。`, function() {
+            state = {
+              userName: importedState.userName || '小寶貝',
+              tasks: (importedState.tasks || []).map(t => ({ frequency: 'daily', ...t })),
+              rewards: importedState.rewards || [],
+              balance: typeof importedState.balance === 'number' ? importedState.balance : 0,
+              todayEarned: typeof importedState.todayEarned === 'number' ? importedState.todayEarned : 0,
+              streakEarned: Boolean(importedState.streakEarned),
+              history: Array.isArray(importedState.history) ? importedState.history : [],
+              dailyHistory: (importedState.dailyHistory && typeof importedState.dailyHistory === 'object') ? importedState.dailyHistory : {},
+              lastDailyReset: importedState.lastDailyReset || '',
+              lastWeeklyReset: importedState.lastWeeklyReset || '',
+              lastMonthlyReset: importedState.lastMonthlyReset || ''
+            };
+
+            if (importedPinHash) {
+              localStorage.setItem('parent_pin_hash', importedPinHash);
+            } else {
+              localStorage.setItem('parent_pin_hash', DEFAULT_PIN_HASH);
+            }
+
+            saveData();
+            checkAutoReset();
+            renderAll();
+            switchTab('checklist');
+
+            showAlert('🎉 數據還原成功！已為您套用最新備份。', '🎉');
+            try { location.reload(); } catch (e) {}
+          }, '📤');
+
+        } catch (err) {
+          showAlert('❌ 還原數據失敗：' + err.message, '⚠️');
+        } finally {
+          document.getElementById('input-import-file').value = '';
+        }
+      };
+      reader.onerror = function() {
+        showAlert('❌ 讀取檔案時發生錯誤，請重試！', '⚠️');
+        document.getElementById('input-import-file').value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      showConfirm('⚠️ 確定要將所有數據重置為出廠預設值？\n（將重置所有任務、獎勵、積分與家長密碼）', function() {
+        localStorage.clear();
+        state = {
+          userName: '小寶貝',
+          tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+          rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+          balance: 0,
+          todayEarned: 0,
+          streakEarned: false,
+          history: [],
+          dailyHistory: {},
+          lastDailyReset: '',
+          lastWeeklyReset: '',
+          lastMonthlyReset: ''
+        };
+        
+        localStorage.setItem('parent_pin_hash', DEFAULT_PIN_HASH);
+        saveData();
+        checkAutoReset();
+        renderAll();
+        switchTab('checklist');
+        showAlert('✅ 已成功恢復出廠預設設定！', '🔄');
+        try { location.reload(); } catch (e) {}
+      }, '🚨');
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem('kids_routine_app_state');
+        if (raw) {
+          const loaded = JSON.parse(raw);
+          state.userName = loaded.userName || '小寶貝';
+          state.tasks = Array.isArray(loaded.tasks) ? loaded.tasks.map(t => ({ frequency: 'daily', ...t })) : JSON.parse(JSON.stringify(DEFAULT_TASKS));
+          state.rewards = Array.isArray(loaded.rewards) ? loaded.rewards : JSON.parse(JSON.stringify(DEFAULT_REWARDS));
+          state.balance = typeof loaded.balance === 'number' ? loaded.balance : 0;
+          state.todayEarned = typeof loaded.todayEarned === 'number' ? loaded.todayEarned : 0;
+          state.streakEarned = Boolean(loaded.streakEarned);
+          state.history = Array.isArray(loaded.history) ? loaded.history : [];
+          state.dailyHistory = (loaded.dailyHistory && typeof loaded.dailyHistory === 'object') ? loaded.dailyHistory : {};
+          state.lastDailyReset = loaded.lastDailyReset || '';
+          state.lastWeeklyReset = loaded.lastWeeklyReset || '';
+          state.lastMonthlyReset = loaded.lastMonthlyReset || '';
+        } else {
+          state.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+          state.rewards = JSON.parse(JSON.stringify(DEFAULT_REWARDS));
+        }
+      } catch (e) {
+        state.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+        state.rewards = JSON.parse(JSON.stringify(DEFAULT_REWARDS));
+      }
+      checkAutoReset();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem('kids_routine_app_state', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function renderTasks() {
+      const categories = ['Morning', 'Afternoon', 'Evening'];
+      let totalTasks = 0;
+      let completedTasks = 0;
+
+      categories.forEach(cat => {
+        const container = document.getElementById(`${cat.toLowerCase()}-tasks`);
+        const counter = document.getElementById(`${cat.toLowerCase()}-counter`);
+        if (!container) return;
+
+        container.innerHTML = '';
+        
+        const catTasks = state.tasks.filter(t => {
+          if (t.category !== cat) return false;
+          if (currentFreqFilter === 'all') return true;
+          return (t.frequency || 'daily') === currentFreqFilter;
+        });
+
+        const catCompleted = catTasks.filter(t => t.checked).length;
+        if (counter) counter.textContent = `${catCompleted}/${catTasks.length}`;
+
+        totalTasks += catTasks.length;
+        completedTasks += catCompleted;
+
+        if (catTasks.length === 0) {
+          container.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); padding:6px 0;">無此分類或時段任務</div>';
+          return;
+        }
+
+        catTasks.forEach(task => {
+          const freq = task.frequency || 'daily';
+          const freqLabel = freq === 'weekly' ? '每週' : (freq === 'monthly' ? '每月' : '每日');
+          const freqClass = freq;
+
+          const item = document.createElement('div');
+          item.className = `task-item ${task.checked ? 'checked' : ''}`;
+          item.innerHTML = `
+            <div class="task-left" onclick="toggleTask('${task.id}')">
+              <div class="checkbox"></div>
+              <span class="task-name">
+                <span class="freq-badge ${freqClass}">${freqLabel}</span>
+                ${escapeHtml(task.name)}
+              </span>
+            </div>
+            <div class="task-right">
+              <span class="pts-tag">+${task.points}分</span>
+              <button type="button" class="btn-delete" onclick="requireParentPin(() => deleteTask('${task.id}'))">🗑️</button>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      });
+
+      const pct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `已完成 ${completedTasks}/${totalTasks} 項`;
+      document.getElementById('today-points-text').textContent = `獲得 ${state.todayEarned} 分`;
+      
+      const bonusBadge = document.getElementById('bonus-badge');
+      if (bonusBadge) {
+        bonusBadge.style.display = (totalTasks > 0 && completedTasks === totalTasks) ? 'inline-block' : 'none';
+      }
+    }
+
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+
+      const todayStr = getLocalDateStr();
+      const dailyRecord = getDailyRecord(todayStr);
+
+      task.checked = !task.checked;
+
+      if (task.checked) {
+        state.balance += task.points;
+        state.todayEarned += task.points;
+        
+        dailyRecord.pointsEarned = (dailyRecord.pointsEarned || 0) + task.points;
+        if (!dailyRecord.completedTasks) dailyRecord.completedTasks = [];
+        if (!dailyRecord.completedTasks.some(t => t.id === task.id)) {
+          dailyRecord.completedTasks.push({
+            id: task.id,
+            name: task.name,
+            points: task.points,
+            category: task.category,
+            frequency: task.frequency || 'daily'
+          });
+        }
+
+        addHistoryLog(`✅ 完成任務「${task.name}」`, `+${task.points} 分`);
+        triggerConfetti();
+      } else {
+        state.balance = Math.max(0, state.balance - task.points);
+        state.todayEarned = Math.max(0, state.todayEarned - task.points);
+        
+        dailyRecord.pointsEarned = Math.max(0, (dailyRecord.pointsEarned || 0) - task.points);
+        if (dailyRecord.completedTasks) {
+          dailyRecord.completedTasks = dailyRecord.completedTasks.filter(t => t.id !== task.id);
+        }
+
+        addHistoryLog(`↩️ 取消任務「${task.name}」`, `-${task.points} 分`);
+      }
+
+      // Check full completion bonus
+      const totalCount = state.tasks.length;
+      const completedCount = state.tasks.filter(t => t.checked).length;
+
+      if (totalCount > 0 && completedCount === totalCount && !state.streakEarned) {
+        state.streakEarned = true;
+        state.balance += 20;
+        state.todayEarned += 20;
+        dailyRecord.pointsEarned = (dailyRecord.pointsEarned || 0) + 20;
+
+        addHistoryLog(`🔥 達成全完成獎勵！`, `+20 分`);
+        triggerConfetti();
+        showAlert('🎉 恭喜完成所有作息任務！加碼獎勵 +20 分！', '🔥');
+      }
+
+      saveData();
+      renderAll();
+    }
+
+    function saveCustomTask() {
+      const name = document.getElementById('input-task-name').value.trim();
+      const category = document.getElementById('input-task-cat').value;
+      const frequency = document.getElementById('input-task-freq').value;
+      const points = parseInt(document.getElementById('input-task-pts').value) || 5;
+
+      if (!name) return showAlert('請輸入任務名稱', '⚠️');
+
+      const newTask = {
+        id: 't_' + Date.now(),
+        name: name,
+        category: category,
+        frequency: frequency,
+        points: points,
+        checked: false
+      };
+
+      state.tasks.push(newTask);
+      saveData();
+      renderAll();
+      closeModal('modal-task');
+      document.getElementById('input-task-name').value = '';
+    }
+
+    function resetForNewDay() {
+      showConfirm('確定要進行新一天重置嗎？\n（將會重置每日與到期的作息勾選）', function() {
+        state.tasks.forEach(t => {
+          if (!t.frequency || t.frequency === 'daily') t.checked = false;
+        });
+        state.todayEarned = 0;
+        state.streakEarned = false;
+        saveData();
+        renderAll();
+        showAlert('🌅 每日作息已重置！加油！', '🌅');
+      }, '🔄');
+    }
+
+    // --- CALENDAR RENDER LOGIC ---
+    function changeCalMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear++;
+      } else if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear--;
+      }
+      renderCalendar();
+    }
+
+    function jumpCalToday() {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const titleEl = document.getElementById('cal-month-title');
+      if (titleEl) {
+        titleEl.textContent = `${calViewYear} 年 ${calViewMonth + 1} 月`;
+      }
+
+      const grid = document.getElementById('calendar-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const todayStr = getLocalDateStr();
+
+      for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'cal-day empty';
+        grid.appendChild(emptyCell);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mStr = String(calViewMonth + 1).padStart(2, '0');
+        const dStr = String(d).padStart(2, '0');
+        const dateStr = `${calViewYear}-${mStr}-${dStr}`;
+
+        const record = state.dailyHistory && state.dailyHistory[dateStr];
+        const isToday = dateStr === todayStr;
+        const pts = record ? (record.pointsEarned || 0) : 0;
+        const completedCount = record && record.completedTasks ? record.completedTasks.length : 0;
+        const hasRecord = pts > 0 || completedCount > 0;
+
+        const cell = document.createElement('div');
+        cell.className = `cal-day ${isToday ? 'today' : ''} ${hasRecord ? 'has-data' : ''}`;
+        cell.onclick = () => openDayDetailModal(dateStr);
+
+        cell.innerHTML = `
+          <div class="cal-day-num">${d}</div>
+          <div class="cal-day-indicators">
+            ${completedCount > 0 ? '<span class="cal-star">⭐</span>' : ''}
+            ${pts > 0 ? `<span class="cal-pts-badge">+${pts}</span>` : ''}
+          </div>
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function openDayDetailModal(dateStr) {
+      const record = state.dailyHistory && state.dailyHistory[dateStr];
+      const parts = dateStr.split('-');
+      const formattedDate = `${parts[0]} 年 ${parseInt(parts[1])} 月 ${parseInt(parts[2])} 日`;
+
+      document.getElementById('modal-day-title').textContent = `${formattedDate} 作息紀錄`;
+
+      const bodyEl = document.getElementById('modal-day-content');
+      const hasTasks = record && record.completedTasks && record.completedTasks.length > 0;
+      const hasRewards = record && record.redeemedRewards && record.redeemedRewards.length > 0;
+      const hasPts = record && record.pointsEarned > 0;
+
+      if (!hasTasks && !hasRewards && !hasPts) {
+        bodyEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px 0;">當天尚無作息或兌換紀錄 📭</div>';
+      } else {
+        let html = `
+          <div style="background:var(--primary-light); padding:10px 14px; border-radius:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700; color:var(--primary); font-size:0.85rem;">當天獲得總積分</span>
+            <span style="font-weight:900; color:var(--primary); font-size:1.1rem;">+${(record && record.pointsEarned) || 0} 分</span>
+          </div>
+        `;
+
+        if (hasTasks) {
+          html += `<div style="font-weight:800; font-size:0.85rem; margin-bottom:6px; color:var(--text);">✓ 已完成任務 (${record.completedTasks.length})</div>`;
+          html += `<div class="modal-list-box">`;
+          record.completedTasks.forEach(t => {
+            html += `
+              <div class="modal-list-item">
+                <span>✅ ${escapeHtml(t.name)}</span>
+                <span class="pts-tag">+${t.points}分</span>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        if (hasRewards) {
+          html += `<div style="font-weight:800; font-size:0.85rem; margin-top:12px; margin-bottom:6px; color:var(--text);">🎁 已兌換獎勵 (${record.redeemedRewards.length})</div>`;
+          html += `<div class="modal-list-box">`;
+          record.redeemedRewards.forEach(r => {
+            html += `
+              <div class="modal-list-item">
+                <span>🎁 ${escapeHtml(r.name)} ${r.time ? `<small style="color:var(--text-muted);">(${r.time})</small>` : ''}</span>
+                <span class="pts-tag" style="background:var(--danger-light); color:var(--danger);">-${r.cost}分</span>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        bodyEl.innerHTML = html;
+      }
+
+      document.getElementById('modal-day-detail').classList.add('active');
+    }
+
+    // --- REWARDS LOGIC ---
+    function renderRewards() {
+      const grid = document.getElementById('rewards-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      state.rewards.forEach(r => {
+        const canAfford = state.balance >= r.cost;
+        const card = document.createElement('div');
+        card.className = 'reward-card';
+        card.innerHTML = `
+          <div class="reward-top">
+            <div class="reward-icon">${r.icon || '🎁'}</div>
+            <div class="reward-details">
+              <h4>${escapeHtml(r.name)}</h4>
+              <div class="reward-cost">🪙 ${r.cost} 分</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-redeem" ${!canAfford ? 'disabled' : ''} onclick="redeemReward('${r.id}')">
+              ${canAfford ? '兌換獎勵' : '積分不足'}
+            </button>
+            <button type="button" class="btn-delete" onclick="requireParentPin(() => deleteReward('${r.id}'))">🗑️</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function redeemReward(id) {
+      const reward = state.rewards.find(r => r.id === id);
+      if (!reward) return;
+      if (state.balance < reward.cost) return showAlert('積分不足，繼續加油做任務！', '🪙');
+
+      requireParentPin(() => {
+        state.balance -= reward.cost;
+        
+        const todayStr = getLocalDateStr();
+        const dailyRecord = getDailyRecord(todayStr);
+        if (!dailyRecord.redeemedRewards) dailyRecord.redeemedRewards = [];
+        
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        
+        dailyRecord.redeemedRewards.push({
+          id: reward.id,
+          name: reward.name,
+          cost: reward.cost,
+          time: timeStr
+        });
+
+        addHistoryLog(`🎁 兌換獎勵「${reward.name}」`, `-${reward.cost} 分`);
+        saveData();
+        renderAll();
+        triggerConfetti();
+        showAlert(`🎉 成功兌換「${reward.name}」！請找家長兌現！`, '🎁');
+      });
+    }
+
+    function saveCustomReward() {
+      const name = document.getElementById('input-reward-name').value.trim();
+      const cost = parseInt(document.getElementById('input-reward-cost').value) || 50;
+      const icon = document.getElementById('input-reward-icon').value;
+
+      if (!name) return showAlert('請輸入獎勵名稱', '⚠️');
+
+      state.rewards.push({
+        id: 'r_' + Date.now(),
+        name: name,
+        cost: cost,
+        icon: icon
+      });
+
+      saveData();
+      renderAll();
+      closeModal('modal-reward');
+      document.getElementById('input-reward-name').value = '';
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function deleteReward(id) {
+      state.rewards = state.rewards.filter(r => r.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function addHistoryLog(title, changeText) {
+      const now = new Date();
+      const timeStr = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.history.unshift({
+        title: title,
+        change: changeText,
+        time: timeStr
+      });
+      if (state.history.length > 50) state.history.pop();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      if (state.history.length === 0) {
+        list.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); padding:10px 0; text-align:center;">尚無任何歷程紀錄</div>';
+        return;
+      }
+
+      state.history.forEach(h => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        const isPos = h.change.startsWith('+');
+        item.innerHTML = `
+          <div>
+            <div>${escapeHtml(h.title)}</div>
+            <div class="history-date">${h.time}</div>
+          </div>
+          <div class="history-change ${isPos ? 'positive' : 'negative'}">${h.change}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('balance-val').textContent = state.balance;
+      renderGreeting();
+      renderTasks();
+      renderCalendar();
+      renderRewards();
+      renderHistory();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(`tab-${tabId}`).style.display = 'block';
+      const btn = document.getElementById(`btn-tab-${tabId}`);
+      if (btn) btn.classList.add('active');
+
+      renderAll();
+    }
+
+    function openAddTaskModal() {
+      document.getElementById('modal-task').classList.add('active');
+    }
+
+    function openAddRewardModal() {
+      document.getElementById('modal-reward').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // Confetti Engine
+    function triggerConfetti() {
+      const canvas = document.createElement('canvas');
+      canvas.style.position = 'fixed';
+      canvas.style.top = '0';
+      canvas.style.left = '0';
+      canvas.style.width = '100vw';
+      canvas.style.height = '100vh';
+      canvas.style.pointerEvents = 'none';
+      canvas.style.zIndex = '9999';
+      document.body.appendChild(canvas);
+
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+
+      for (let i = 0; i < 60; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() - 0.7) * 14,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 6 + 4,
+          life: 1
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+
+        particles.forEach(p => {
+          if (p.life > 0) {
+            alive = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.4;
+            p.life -= 0.02;
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        if (alive) {
+          requestAnimationFrame(animate);
+        } else {
+          canvas.remove();
+        }
+      }
+
+      animate();
+    }
+
+    window.onload = function() {
+      loadData();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
