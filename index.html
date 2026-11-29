@@ -13,6 +13,12 @@
   <!-- Inline Kawaii Japanese Stationery SVG Favicon (instant display for bookmarks & tabs) -->
   <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23FFF5EA'/%3E%3Crect x='7' y='7' width='106' height='106' rx='22' fill='none' stroke='%23F08080' stroke-width='5'/%3E%3Crect x='24' y='24' width='72' height='78' rx='14' fill='%23FFFFFF' stroke='%23E7B596' stroke-width='4'/%3E%3Crect x='42' y='15' width='36' height='16' rx='8' fill='%23F6AD55' stroke='%23D68630' stroke-width='3'/%3E%3Ccircle cx='60' cy='58' r='22' fill='%23FFE082'/%3E%3Ccircle cx='52' cy='55' r='3' fill='%23594539'/%3E%3Ccircle cx='68' cy='55' r='3' fill='%23594539'/%3E%3Cellipse cx='46' cy='60' rx='3.5' ry='2.2' fill='%23F08080' opacity='0.7'/%3E%3Cellipse cx='74' cy='60' rx='3.5' ry='2.2' fill='%23F08080' opacity='0.7'/%3E%3Cpath d='M55 62 Q60 67 65 62' fill='none' stroke='%23594539' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='88' cy='86' r='16' fill='%235BB98C' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M81 86 L86 91 L96 81' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
+  <!-- PWA Manifest & Static Icons (same-folder hosting) -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+
   <!-- Optional Rounded Web Font (Gracefully falls back to system rounded fonts offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2120,12 +2126,25 @@
       </div>
       <div class="input-group">
         <label for="input-task-freq" data-i18n="task_freq_lbl">重複週期</label>
-        <select id="input-task-freq">
+        <select id="input-task-freq" onchange="onTaskFreqChange()">
           <option value="daily" data-i18n="freq_opt_daily">☀️ 每日重複（每日午夜重置）</option>
           <option value="weekly" data-i18n="freq_opt_weekly">📆 每週重複（每週一午夜重置）</option>
           <option value="monthly" data-i18n="freq_opt_monthly">🗓️ 每月重複（每月1號午夜重置）</option>
         </select>
       </div>
+
+      <!-- Active Days Picker (mainly for daily tasks; also filters visibility for weekly/monthly) -->
+      <div class="input-group" id="task-days-group">
+        <label id="task-days-lbl" data-i18n="task_days_lbl">生效日子</label>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="setTaskDaysPreset('all')" data-i18n="days_preset_all">每天</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="setTaskDaysPreset('weekdays')" data-i18n="days_preset_weekdays">平日</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="setTaskDaysPreset('weekends')" data-i18n="days_preset_weekends">週末</button>
+        </div>
+        <div id="task-days-toggles" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <div id="task-days-hint" style="font-size:13px; font-weight:700; color:var(--text-muted); margin-top:6px;"></div>
+      </div>
+
       <div class="input-group">
         <label for="input-task-pts" data-i18n="task_pts_lbl">獲得分數 (1–500)</label>
         <input type="number" id="input-task-pts" value="5" min="1" max="500">
@@ -2218,21 +2237,22 @@
     // =========================================================================
     // 1. CONSTANTS, AVATARS, STARTER TEMPLATES & BILINGUAL DICTIONARY (zh-HK / en)
     // =========================================================================
-    const STORAGE_KEY = 'kids_routine_app_v3';
-    const APP_VERSION = '3.1.0';
+    const STORAGE_KEY = 'kids_routine_app_v4';
+    const APP_VERSION = '4.0.0';
     const DAILY_STREAK_BONUS = 20;
     const AVATAR_OPTIONS = ['🐱', '🐰', '🐻', '🦊', '🐼', '🐶', '🐥', '🦄', '🦖', '🍓'];
 
     const DEFAULT_TASKS_TEMPLATE = [
-      { id: 't1', name_zh: '整理床鋪', name_en: 'Make the bed', category: 'Morning', frequency: 'daily', points: 5, checked: false },
-      { id: 't2', name_zh: '刷牙洗臉', name_en: 'Brush teeth & wash face', category: 'Morning', frequency: 'daily', points: 5, checked: false },
-      { id: 't3', name_zh: '乖乖吃完早餐', name_en: 'Finish breakfast nicely', category: 'Morning', frequency: 'daily', points: 5, checked: false },
-      { id: 't4', name_zh: '完成學校功課', name_en: 'Finish school homework', category: 'Afternoon', frequency: 'daily', points: 15, checked: false },
-      { id: 't5', name_zh: '閱讀 15 分鐘', name_en: 'Read for 15 minutes', category: 'Afternoon', frequency: 'daily', points: 10, checked: false },
-      { id: 't6', name_zh: '整理書桌與抽屜', name_en: 'Tidy up desk & drawers', category: 'Afternoon', frequency: 'weekly', points: 40, checked: false },
-      { id: 't7', name_zh: '執齊書包同聽日用品', name_en: 'Pack school bag for tomorrow', category: 'Evening', frequency: 'daily', points: 10, checked: false },
-      { id: 't8', name_zh: '沖涼刷牙換睡衣', name_en: 'Bath, brush teeth & pajamas', category: 'Evening', frequency: 'daily', points: 5, checked: false },
-      { id: 't9', name_zh: '幫忙換洗床單枕袋', name_en: 'Help change bedsheets', category: 'Evening', frequency: 'monthly', points: 120, checked: false }
+      // activeDays: 0=Sun ... 6=Sat. Omit or full array = every day
+      { id: 't1', name_zh: '整理床鋪', name_en: 'Make the bed', category: 'Morning', frequency: 'daily', points: 5, checked: false, activeDays: [0,1,2,3,4,5,6] },
+      { id: 't2', name_zh: '刷牙洗臉', name_en: 'Brush teeth & wash face', category: 'Morning', frequency: 'daily', points: 5, checked: false, activeDays: [0,1,2,3,4,5,6] },
+      { id: 't3', name_zh: '乖乖吃完早餐', name_en: 'Finish breakfast nicely', category: 'Morning', frequency: 'daily', points: 5, checked: false, activeDays: [0,1,2,3,4,5,6] },
+      { id: 't4', name_zh: '完成學校功課', name_en: 'Finish school homework', category: 'Afternoon', frequency: 'daily', points: 15, checked: false, activeDays: [1,2,3,4,5] },
+      { id: 't5', name_zh: '閱讀 15 分鐘', name_en: 'Read for 15 minutes', category: 'Afternoon', frequency: 'daily', points: 10, checked: false, activeDays: [0,1,2,3,4,5,6] },
+      { id: 't6', name_zh: '整理書桌與抽屜', name_en: 'Tidy up desk & drawers', category: 'Afternoon', frequency: 'weekly', points: 40, checked: false, activeDays: [0,1,2,3,4,5,6] },
+      { id: 't7', name_zh: '執齊書包同聽日用品', name_en: 'Pack school bag for tomorrow', category: 'Evening', frequency: 'daily', points: 10, checked: false, activeDays: [1,2,3,4,5] },
+      { id: 't8', name_zh: '沖涼刷牙換睡衣', name_en: 'Bath, brush teeth & pajamas', category: 'Evening', frequency: 'daily', points: 5, checked: false, activeDays: [0,1,2,3,4,5,6] },
+      { id: 't9', name_zh: '幫忙換洗床單枕袋', name_en: 'Help change bedsheets', category: 'Evening', frequency: 'monthly', points: 120, checked: false, activeDays: [0,1,2,3,4,5,6] }
     ];
 
     const DEFAULT_REWARDS_TEMPLATE = [
@@ -2340,10 +2360,11 @@
         bug_report_btn: '🐛 回報問題 / Bug Report',
         bug_report_placeholder: '感謝回報！請將問題描述寄至設計師，或稍後透過 Google 表單提交。\n（連結即將提供）',
         user_manual_html: `<p><strong>1. 每日任務</strong>：完成任務可獲得積分。每日任務會在午夜自動重置。</p>
-          <p><strong>2. 花丸印章</strong>：完成當日所有「每日」任務可額外獲得 +20 分。</p>
-          <p><strong>3. 獎勵小舖</strong>：用積分兌換獎勵，需家長密碼確認。</p>
-          <p><strong>4. 家長設定</strong>：管理小朋友檔案、密碼、手動加減分及備份。</p>
-          <p><strong>5. 多位小朋友</strong>：可建立多個檔案並隨時切換（需密碼）。</p>
+          <p><strong>2. 生效日子</strong>：家長可為任務設定只在特定日子出現（例如平日 / 週末），清單會自動過濾。</p>
+          <p><strong>3. 花丸印章</strong>：完成當日所有「每日」且今天生效的任務，可額外獲得 +20 分。</p>
+          <p><strong>4. 獎勵小舖</strong>：用積分兌換獎勵，需家長密碼確認。</p>
+          <p><strong>5. 家長設定</strong>：管理小朋友檔案、密碼、手動加減分及備份。</p>
+          <p><strong>6. 多位小朋友</strong>：可建立多個檔案並隨時切換（需密碼）。</p>
           <p style="margin-top:8px; color:var(--text-muted);">提示：建議定期匯出 JSON 備份，以防清除瀏覽器資料。</p>`,
         modal_pin_title: '🔐 請輸入 6 位數家長密碼',
         pin_clear: '清除',
@@ -2364,6 +2385,16 @@
         freq_opt_weekly: '📆 每週重複（每週一午夜重置）',
         freq_opt_monthly: '🗓️ 每月重複（每月 1 號午夜重置）',
         task_pts_lbl: '獲得分數 (1–500)',
+        task_days_lbl: '生效日子',
+        days_preset_all: '每天',
+        days_preset_weekdays: '平日',
+        days_preset_weekends: '週末',
+        day_labels_short: ['日', '一', '二', '三', '四', '五', '六'],
+        days_weekdays: '平日',
+        days_weekends: '週末',
+        task_days_selected: '已選 {n} 天',
+        task_days_none_warn: '請至少選擇一天！',
+
         modal_reward_add: '🎁 新增自訂獎勵',
         modal_reward_edit: '✏️ 編輯獎勵',
         reward_name_lbl: '獎勵名稱',
@@ -2516,10 +2547,11 @@
         bug_report_btn: '🐛 Report a Bug',
         bug_report_placeholder: 'Thank you for the report! Please describe the issue to the designer, or submit via Google Form later.\n(Link coming soon)',
         user_manual_html: `<p><strong>1. Daily Tasks</strong>: Complete tasks to earn points. Daily tasks auto-reset at midnight.</p>
-          <p><strong>2. Hanamaru Stamp</strong>: Finish all "Daily" tasks for the day to earn an extra +20 pts bonus.</p>
-          <p><strong>3. Reward Store</strong>: Redeem points for rewards (requires Parent PIN).</p>
-          <p><strong>4. Parent Settings</strong>: Manage kid profiles, PIN, manual points, and backups.</p>
-          <p><strong>5. Multiple Kids</strong>: Create several profiles and switch anytime (PIN required).</p>
+          <p><strong>2. Active Days</strong>: Parents can set which weekdays a task appears (e.g. weekdays only / weekends). The list filters automatically.</p>
+          <p><strong>3. Hanamaru Stamp</strong>: Finish all "Daily" tasks that are scheduled for today to earn an extra +20 pts bonus.</p>
+          <p><strong>4. Reward Store</strong>: Redeem points for rewards (requires Parent PIN).</p>
+          <p><strong>5. Parent Settings</strong>: Manage kid profiles, PIN, manual points, and backups.</p>
+          <p><strong>6. Multiple Kids</strong>: Create several profiles and switch anytime (PIN required).</p>
           <p style="margin-top:8px; color:var(--text-muted);">Tip: Export a JSON backup regularly in case browser data is cleared.</p>`,
         modal_pin_title: '🔐 Enter 6-Digit Parent PIN',
         pin_clear: 'Clear',
@@ -2540,6 +2572,16 @@
         freq_opt_weekly: '📆 Weekly (Resets every Monday)',
         freq_opt_monthly: '🗓️ Monthly (Resets 1st of month)',
         task_pts_lbl: 'Points Reward (1–500)',
+        task_days_lbl: 'Active Days',
+        days_preset_all: 'Every day',
+        days_preset_weekdays: 'Weekdays',
+        days_preset_weekends: 'Weekends',
+        day_labels_short: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        days_weekdays: 'Weekdays',
+        days_weekends: 'Weekends',
+        task_days_selected: '{n} day(s) selected',
+        task_days_none_warn: 'Please select at least one day!',
+
         modal_reward_add: '🎁 Add Custom Reward',
         modal_reward_edit: '✏️ Edit Reward',
         reward_name_lbl: 'Reward Name',
@@ -2682,7 +2724,7 @@
     // 3. APP STATE & RUNTIME VARIABLES
     // =========================================================================
     let state = {
-      version: 3,
+      version: 4,
       appVersion: APP_VERSION,
       lang: 'zh-HK',
       soundEnabled: true,
@@ -2713,91 +2755,23 @@
     let editingRewardId = null;
     let editingKidId = null;
     let modalKidSelectedAvatar = AVATAR_OPTIONS[0];
+    let editingTaskDays = [0,1,2,3,4,5,6];
 
     // =========================================================================
-    // 4. DYNAMIC PWA ICON & MANIFEST GENERATOR (iOS, Android, Desktop Bookmarks)
+    // 4. PWA HELPERS (Static manifest + icons are preferred; keep light dynamic fallback)
     // =========================================================================
     function initPwaIcons() {
+      // Static manifest.json and icon-*.png are already linked in <head>.
+      // This function is kept as a no-op / light safety net so existing call sites
+      // continue to work. Language changes no longer rewrite the manifest blob.
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 120 120">
-          <rect width="120" height="120" rx="28" fill="#FFF5EA"/>
-          <rect x="7" y="7" width="106" height="106" rx="22" fill="none" stroke="#F08080" stroke-width="5"/>
-          <rect x="24" y="24" width="72" height="78" rx="14" fill="#FFFFFF" stroke="#E7B596" stroke-width="4"/>
-          <rect x="42" y="15" width="36" height="16" rx="8" fill="#F6AD55" stroke="#D68630" stroke-width="3"/>
-          <circle cx="60" cy="58" r="22" fill="#FFE082"/>
-          <circle cx="52" cy="55" r="3" fill="#594539"/>
-          <circle cx="68" cy="55" r="3" fill="#594539"/>
-          <ellipse cx="46" cy="60" rx="3.5" ry="2.2" fill="#F08080" opacity="0.7"/>
-          <ellipse cx="74" cy="60" rx="3.5" ry="2.2" fill="#F08080" opacity="0.7"/>
-          <path d="M55 62 Q60 67 65 62" fill="none" stroke="#594539" stroke-width="2.6" stroke-linecap="round"/>
-          <circle cx="88" cy="86" r="16" fill="#5BB98C" stroke="#FFFFFF" stroke-width="3.5"/>
-          <path d="M81 86 L86 91 L96 81" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`;
-
-        const img = new Image();
-        const svgBlob = new Blob([iconSvg], { type: 'image/svg+xml;charset=utf-8' });
-        const svgUrl = URL.createObjectURL(svgBlob);
-
-        img.onload = function() {
-          const renderPng = (size) => {
-            const c = document.createElement('canvas');
-            c.width = size;
-            c.height = size;
-            const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, size, size);
-            return c.toDataURL('image/png');
-          };
-
-          const png180 = renderPng(180);
-          const png512 = renderPng(512);
-          URL.revokeObjectURL(svgUrl);
-
-          // Inject Apple Touch Icon (iOS / iPadOS Home Screen)
-          let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
-          if (!appleLink) {
-            appleLink = document.createElement('link');
-            appleLink.rel = 'apple-touch-icon';
-            appleLink.sizes = '180x180';
-            document.head.appendChild(appleLink);
-          }
-          appleLink.href = png180;
-
-          // Inject PNG Favicon fallback for bookmarks
-          let pngFavicon = document.querySelector('link[rel="icon"][type="image/png"]');
-          if (!pngFavicon) {
-            pngFavicon = document.createElement('link');
-            pngFavicon.rel = 'icon';
-            pngFavicon.type = 'image/png';
-            pngFavicon.sizes = '180x180';
-            document.head.appendChild(pngFavicon);
-          }
-          pngFavicon.href = png180;
-
-          // Inject Blob-based Web App Manifest with PNG icons
-          const manifestObj = {
-            name: t('app_title'),
-            short_name: state.lang === 'en' ? 'Kid\'s Task' : '兒童任務榜',
-            start_url: location.href.split('#')[0],
-            display: 'standalone',
-            background_color: '#FFF9F2',
-            theme_color: '#F08080',
-            icons: [
-              { src: png180, sizes: '180x180', type: 'image/png', purpose: 'any' },
-              { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-            ]
-          };
-          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          let manifestLink = document.querySelector('link[rel="manifest"]');
-          if (!manifestLink) {
-            manifestLink = document.createElement('link');
-            manifestLink.rel = 'manifest';
-            document.head.appendChild(manifestLink);
-          }
-          manifestLink.href = URL.createObjectURL(manifestBlob);
-        };
-        img.src = svgUrl;
+        // Ensure apple-touch-icon points to the static asset if somehow missing
+        let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+        if (appleLink && (!appleLink.href || appleLink.href.startsWith('data:'))) {
+          appleLink.href = './icon-180.png';
+        }
       } catch (e) {
-        // Non-blocking fallback: inline SVG icon remains active
+        // Non-blocking
       }
     }
 
@@ -2850,6 +2824,43 @@
       const year = d.getFullYear();
       const month = String(d.getMonth() + 1).padStart(2, '0');
       return `${year}-${month}`;
+    }
+
+    // activeDays: 0=Sunday ... 6=Saturday. Missing / empty / full = every day
+    const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+    const WEEKDAYS = [1, 2, 3, 4, 5];
+    const WEEKENDS = [0, 6];
+
+    function normalizeActiveDays(days) {
+      if (!Array.isArray(days) || days.length === 0) return ALL_DAYS.slice();
+      const cleaned = [...new Set(days.map(d => parseInt(d, 10)).filter(d => d >= 0 && d <= 6))];
+      return cleaned.length ? cleaned.sort((a, b) => a - b) : ALL_DAYS.slice();
+    }
+
+    function isTaskActiveOnDate(task, date = new Date()) {
+      const days = normalizeActiveDays(task.activeDays);
+      return days.includes(date.getDay());
+    }
+
+    function isTaskActiveToday(task) {
+      return isTaskActiveOnDate(task, new Date());
+    }
+
+    function formatActiveDaysBadge(task) {
+      const days = normalizeActiveDays(task.activeDays);
+      if (days.length === 7) return null; // every day — no badge needed
+      const labels = t('day_labels_short'); // ['日','一',...] or ['Sun','Mon',...]
+      if (days.length === 5 && WEEKDAYS.every(d => days.includes(d))) {
+        return t('days_weekdays');
+      }
+      if (days.length === 2 && WEEKENDS.every(d => days.includes(d))) {
+        return t('days_weekends');
+      }
+      // Compact list e.g. "一三五" or "Mon, Wed, Fri"
+      if (state.lang === 'zh-HK') {
+        return days.map(d => labels[d]).join('');
+      }
+      return days.map(d => labels[d]).join(', ');
     }
 
     function createDefaultKid(name, avatar) {
@@ -3287,7 +3298,7 @@
         return;
       }
 
-      state.version = 3;
+      state.version = 4;
       state.appVersion = APP_VERSION;
       state.pinHash = wizardPendingPinHash;
       state.kids = wizardPendingKids;
@@ -3399,14 +3410,20 @@
     // =========================================================================
     function loadData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        // Prefer v4 key; fall back to v3 for seamless upgrade
+        let raw = localStorage.getItem(STORAGE_KEY);
+        let fromLegacy = false;
+        if (!raw) {
+          raw = localStorage.getItem('kids_routine_app_v3');
+          fromLegacy = !!raw;
+        }
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (!parsed || !isValidSha256(parsed.pinHash) || !Array.isArray(parsed.kids) || parsed.kids.length === 0) {
           return false;
         }
         state = {
-          version: 3,
+          version: 4,
           appVersion: parsed.appVersion || '3.0.0',
           lang: parsed.lang === 'en' ? 'en' : 'zh-HK',
           soundEnabled: parsed.soundEnabled !== false,
@@ -3414,6 +3431,11 @@
           activeKidId: parsed.activeKidId || parsed.kids[0].id,
           kids: parsed.kids.map(normalizeKidObject)
         };
+        // Persist under the new key and clean up old key after successful migration
+        saveData();
+        if (fromLegacy) {
+          try { localStorage.removeItem('kids_routine_app_v3'); } catch (e) {}
+        }
         checkAutoReset();
         return true;
       } catch (e) {
@@ -3435,7 +3457,8 @@
           category: ['Morning', 'Afternoon', 'Evening'].includes(task.category) ? task.category : 'Morning',
           frequency: ['daily', 'weekly', 'monthly'].includes(task.frequency) ? task.frequency : 'daily',
           points: Math.max(1, Math.min(500, parseInt(task.points, 10) || 5)),
-          checked: Boolean(task.checked)
+          checked: Boolean(task.checked),
+          activeDays: normalizeActiveDays(task.activeDays)
         })) : JSON.parse(JSON.stringify(DEFAULT_TASKS_TEMPLATE)),
         rewards: Array.isArray(k.rewards) ? k.rewards.map(r => ({
           id: r.id || ('r_' + Math.random().toString(36).slice(2)),
@@ -3638,8 +3661,10 @@
 
         container.innerHTML = '';
 
+        // Only show tasks that are active TODAY (activeDays) and match frequency filter
         const catTasks = kid.tasks.filter(task => {
           if (task.category !== cat) return false;
+          if (!isTaskActiveToday(task)) return false;
           if (currentFreqFilter === 'all') return true;
           return (task.frequency || 'daily') === currentFreqFilter;
         });
@@ -3659,6 +3684,7 @@
           const freq = task.frequency || 'daily';
           const freqLabel = t(`freq_${freq}`);
           const displayName = getItemName(task);
+          const daysBadge = formatActiveDaysBadge(task);
 
           const item = document.createElement('div');
           item.className = `task-item ${task.checked ? 'checked' : ''}`;
@@ -3669,6 +3695,7 @@
                 <span class="task-name">${escapeHtml(displayName)}</span>
                 <div class="task-badges-row">
                   <span class="freq-badge ${freq}">${escapeHtml(freqLabel)}</span>
+                  ${daysBadge ? `<span class="freq-badge" style="background:#F3EEFC;color:#7152BF;">${escapeHtml(daysBadge)}</span>` : ''}
                   <span class="pts-tag">+${task.points} ${escapeHtml(t('pts_unit'))}</span>
                 </div>
               </div>
@@ -3682,14 +3709,16 @@
         });
       });
 
-      // Filtered progress bar
+      // Filtered progress bar (only today's visible tasks)
       const pct = visibleTotal > 0 ? Math.round((visibleDone / visibleTotal) * 100) : 0;
       document.getElementById('progress-bar-fill').style.width = `${pct}%`;
       document.getElementById('progress-text').textContent = t('progress_text', { done: visibleDone, total: visibleTotal });
       document.getElementById('today-points-text').textContent = t('today_earned', { pts: kid.todayEarned });
 
-      // Consistent Daily All-Complete Bonus Pill (always evaluated strictly on daily tasks)
-      const dailyTasks = kid.tasks.filter(task => (task.frequency || 'daily') === 'daily');
+      // Daily All-Complete Bonus: only daily tasks that are scheduled for TODAY
+      const dailyTasks = kid.tasks.filter(task =>
+        (task.frequency || 'daily') === 'daily' && isTaskActiveToday(task)
+      );
       const dailyDone = dailyTasks.filter(task => task.checked).length;
       const bonusPill = document.getElementById('daily-bonus-pill');
 
@@ -3708,7 +3737,7 @@
         });
       }
 
-      // Mascot encouragement message based on daily progress
+      // Mascot encouragement based on today's daily progress
       const dailyPct = dailyTasks.length > 0 ? (dailyDone / dailyTasks.length) * 100 : pct;
       let mascotKey = 'mascot_0';
       if (dailyTasks.length > 0 && dailyDone === dailyTasks.length) {
@@ -3770,8 +3799,10 @@
         spawnFloatingPoints(anchorEl, `-${task.points}`, false);
       }
 
-      // Bug Fix #2: Evaluate Daily All-Complete Bonus strictly against daily tasks
-      const dailyTasks = kid.tasks.filter(item => (item.frequency || 'daily') === 'daily');
+      // Daily All-Complete Bonus: only daily tasks scheduled for TODAY (activeDays)
+      const dailyTasks = kid.tasks.filter(item =>
+        (item.frequency || 'daily') === 'daily' && isTaskActiveToday(item)
+      );
       const dailyCompleted = dailyTasks.filter(item => item.checked).length;
       const allDailyDone = dailyTasks.length > 0 && dailyCompleted === dailyTasks.length;
 
@@ -3800,6 +3831,59 @@
       renderAll();
     }
 
+    function renderTaskDaysToggles() {
+      const wrap = document.getElementById('task-days-toggles');
+      if (!wrap) return;
+      const labels = t('day_labels_short');
+      wrap.innerHTML = '';
+      for (let d = 0; d < 7; d++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm ' + (editingTaskDays.includes(d) ? 'btn-primary' : 'btn-soft');
+        btn.style.minWidth = '42px';
+        btn.textContent = labels[d];
+        btn.onclick = () => toggleTaskDay(d);
+        wrap.appendChild(btn);
+      }
+      const hint = document.getElementById('task-days-hint');
+      if (hint) {
+        const n = editingTaskDays.length;
+        hint.textContent = n === 0
+          ? t('task_days_none_warn')
+          : t('task_days_selected', { n });
+      }
+    }
+
+    function toggleTaskDay(day) {
+      const idx = editingTaskDays.indexOf(day);
+      if (idx >= 0) {
+        if (editingTaskDays.length <= 1) {
+          // keep at least one day
+          playSound('error');
+          return;
+        }
+        editingTaskDays.splice(idx, 1);
+      } else {
+        editingTaskDays.push(day);
+        editingTaskDays.sort((a, b) => a - b);
+      }
+      playSound('click');
+      renderTaskDaysToggles();
+    }
+
+    function setTaskDaysPreset(kind) {
+      if (kind === 'all') editingTaskDays = ALL_DAYS.slice();
+      else if (kind === 'weekdays') editingTaskDays = WEEKDAYS.slice();
+      else if (kind === 'weekends') editingTaskDays = WEEKENDS.slice();
+      playSound('click');
+      renderTaskDaysToggles();
+    }
+
+    function onTaskFreqChange() {
+      // Day picker is always useful; keep visible for all frequencies
+      renderTaskDaysToggles();
+    }
+
     function openTaskModal(taskId) {
       const kid = getActiveKid();
       if (!kid) return;
@@ -3813,14 +3897,17 @@
         document.getElementById('input-task-cat').value = task.category;
         document.getElementById('input-task-freq').value = task.frequency || 'daily';
         document.getElementById('input-task-pts').value = task.points;
+        editingTaskDays = normalizeActiveDays(task.activeDays);
       } else {
         document.getElementById('modal-task-title').textContent = t('modal_task_add');
         document.getElementById('input-task-name').value = '';
         document.getElementById('input-task-cat').value = 'Morning';
         document.getElementById('input-task-freq').value = 'daily';
         document.getElementById('input-task-pts').value = 5;
+        editingTaskDays = ALL_DAYS.slice();
       }
 
+      renderTaskDaysToggles();
       document.getElementById('modal-task').classList.add('active');
       setTimeout(() => document.getElementById('input-task-name').focus(), 120);
     }
@@ -3831,10 +3918,11 @@
       const name = document.getElementById('input-task-name').value.trim();
       const category = document.getElementById('input-task-cat').value;
       const frequency = document.getElementById('input-task-freq').value;
-      // Bug Fix #3: Strictly clamp numeric points input
       const points = Math.max(1, Math.min(500, parseInt(document.getElementById('input-task-pts').value, 10) || 5));
+      const activeDays = normalizeActiveDays(editingTaskDays);
 
       if (!name) return showAlert(t('alert_enter_task_name'), '⚠️');
+      if (activeDays.length === 0) return showAlert(t('task_days_none_warn'), '⚠️');
 
       if (editingTaskId) {
         const task = kid.tasks.find(item => item.id === editingTaskId);
@@ -3845,6 +3933,7 @@
           task.category = category;
           task.frequency = frequency;
           task.points = points;
+          task.activeDays = activeDays;
         }
       } else {
         kid.tasks.push({
@@ -3855,7 +3944,8 @@
           category: category,
           frequency: frequency,
           points: points,
-          checked: false
+          checked: false,
+          activeDays: activeDays
         });
       }
 
@@ -4284,7 +4374,7 @@
 
       state.kids.forEach(kid => {
         const isActive = kid.id === state.activeKidId;
-        const dailyTasks = kid.tasks.filter(item => (item.frequency || 'daily') === 'daily');
+        const dailyTasks = kid.tasks.filter(item => (item.frequency || 'daily') === 'daily' && isTaskActiveToday(item));
         const dailyDone = dailyTasks.filter(item => item.checked).length;
 
         const row = document.createElement('div');
@@ -4509,7 +4599,7 @@
     function exportData() {
       try {
         const backupPayload = {
-          version: 3,
+          version: 4,
           appVersion: APP_VERSION,
           exportDate: new Date().toISOString(),
           lang: state.lang,
@@ -4557,7 +4647,7 @@
           // Case A: v3 Multi-Kid Backup
           if (parsed && Array.isArray(parsed.kids) && parsed.kids.length > 0) {
             migratedState = {
-              version: 3,
+              version: 4,
               appVersion: parsed.appVersion || APP_VERSION,
               lang: parsed.lang === 'en' ? 'en' : (state.lang || 'zh-HK'),
               soundEnabled: parsed.soundEnabled !== false,
@@ -4589,7 +4679,7 @@
               lastMonthlyReset: legacy.lastMonthlyReset
             });
             migratedState = {
-              version: 3,
+              version: 4,
               appVersion: APP_VERSION,
               lang: state.lang || 'zh-HK',
               soundEnabled: true,
@@ -4648,7 +4738,7 @@
 
         const keptLang = state.lang;
         state = {
-          version: 3,
+          version: 4,
           appVersion: APP_VERSION,
           lang: keptLang,
           soundEnabled: true,
@@ -4701,10 +4791,34 @@
     // =========================================================================
     // 20. INITIALIZATION
     // =========================================================================
+    // =========================================================================
+    // 20. INITIALIZATION + SERVICE WORKER REGISTRATION (PWA)
+    // =========================================================================
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      // Register relative to this page so same-folder hosting works on any static host
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                // New version ready. Existing in-app update banner / performAppUpdate can be used.
+              }
+            });
+          });
+        })
+        .catch((err) => {
+          console.warn('Service Worker registration failed:', err);
+        });
+    }
+
     window.onload = function() {
       resizeConfettiCanvas();
       const hasData = loadData();
       initPwaIcons();
+      registerServiceWorker();
 
       if (!hasData) {
         openSetupWizard(1);

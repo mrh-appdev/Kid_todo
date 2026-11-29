@@ -1,0 +1,40 @@
+{
+  "name": "Kid's Task · 兒童任務榜",
+  "short_name": "Kid's Task",
+  "description": "A warm Japanese stationery-style kids task checklist and reward system for building daily routines.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF9F2",
+  "theme_color": "#F08080",
+  "lang": "zh-HK",
+  "dir": "ltr",
+  "categories": ["education", "lifestyle", "kids"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
