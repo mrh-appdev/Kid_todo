@@ -1,7 +1,7 @@
-/* Kid's Task PWA Service Worker - v4.0.0
+/* Kid's Task PWA Service Worker - v4.1.0
    Caches app shell for offline use. Same-folder hosting. */
 
-const CACHE_NAME = 'kids-task-v4.0.0';
+const CACHE_NAME = 'kids-task-v4.1.0';
 const APP_SHELL = [
   './',
   './index.html',

@@ -1970,7 +1970,7 @@
           <button type="button" class="btn btn-soft" style="width:100%;" onclick="changeParentPin()" data-i18n="btn_update_pin">🔒 更新家長密碼</button>
         </div>
 
-        <!-- Card 3: Manual Points Adjustment for Active Kid -->
+        <!-- Card 3: Manual Points Adjustment + Daily Stamp Target for Active Kid -->
         <div class="card">
           <h3 style="font-size:18px; font-weight:900; margin-bottom:6px;" data-i18n="set_manual_title">🪙 手動調整積分</h3>
           <p id="set-manual-kid-hint" style="font-size:14px; font-weight:700; color:var(--text-muted); margin-bottom:14px;"></p>
@@ -1985,7 +1985,19 @@
             <input type="text" id="input-manual-note" maxlength="40" placeholder="">
           </div>
 
-          <button type="button" class="btn btn-matcha" style="width:100%;" onclick="adjustPointsManual()" data-i18n="btn_apply_pts">✨ 套用積分調整</button>
+          <button type="button" class="btn btn-matcha" style="width:100%; margin-bottom:18px;" onclick="adjustPointsManual()" data-i18n="btn_apply_pts">✨ 套用積分調整</button>
+
+          <hr style="border:none; border-top:2px dashed var(--border-warm); margin:6px 0 14px 0;">
+
+          <h3 style="font-size:16px; font-weight:900; margin-bottom:6px;" data-i18n="set_stamp_title">💮 每日花丸印章目標</h3>
+          <p style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:10px;" data-i18n="set_stamp_desc">設定完成多少項「今日每日任務」即可獲得 +20 分印章。填 0 = 必須全部完成。</p>
+
+          <div class="input-group">
+            <label for="input-stamp-target" data-i18n="set_stamp_target_lbl">目標完成數量（0 = 全部）</label>
+            <input type="number" id="input-stamp-target" min="0" max="30" value="0" placeholder="0">
+          </div>
+
+          <button type="button" class="btn btn-soft" style="width:100%;" onclick="saveStampTarget()" data-i18n="btn_save_stamp">💾 儲存印章目標</button>
         </div>
 
         <!-- Card 4: Backup, Restore & Factory Reset -->
@@ -2238,7 +2250,7 @@
     // 1. CONSTANTS, AVATARS, STARTER TEMPLATES & BILINGUAL DICTIONARY (zh-HK / en)
     // =========================================================================
     const STORAGE_KEY = 'kids_routine_app_v4';
-    const APP_VERSION = '4.0.0';
+    const APP_VERSION = '4.1.0';
     const DAILY_STREAK_BONUS = 20;
     const AVATAR_OPTIONS = ['🐱', '🐰', '🐻', '🦊', '🐼', '🐶', '🐥', '🦄', '🦖', '🍓'];
 
@@ -2345,6 +2357,14 @@
         set_pin_confirm_lbl: '確認新 6 位數密碼',
         btn_update_pin: '🔒 更新家長密碼',
         set_manual_title: '🪙 手動調整積分',
+        set_stamp_title: '💮 每日花丸印章目標',
+        set_stamp_desc: '設定完成多少項「今日每日任務」即可獲得 +20 分印章。填 0 = 必須全部完成。',
+        set_stamp_target_lbl: '目標完成數量（0 = 全部）',
+        btn_save_stamp: '💾 儲存印章目標',
+        daily_bonus_progress_target: '💮 每日印章 +{bonus}分（{done}/{need}，今日共 {total} 項）',
+        alert_stamp_all: '✅ 已設為「必須完成今日全部每日任務」才可獲得印章。',
+        alert_stamp_target: '✅ 已為 {name} 設定：完成 {n} 項今日每日任務即可獲得印章。',
+
         set_manual_kid_hint: '目前調整對象：{avatar} {name}（餘額：{bal} 分）',
         set_manual_pts_lbl: '加減分數（例如：10 或 -10）',
         set_manual_note_lbl: '備註原因（選填）',
@@ -2361,10 +2381,10 @@
         bug_report_placeholder: '感謝回報！請將問題描述寄至設計師，或稍後透過 Google 表單提交。\n（連結即將提供）',
         user_manual_html: `<p><strong>1. 每日任務</strong>：完成任務可獲得積分。每日任務會在午夜自動重置。</p>
           <p><strong>2. 生效日子</strong>：家長可為任務設定只在特定日子出現（例如平日 / 週末），清單會自動過濾。</p>
-          <p><strong>3. 花丸印章</strong>：完成當日所有「每日」且今天生效的任務，可額外獲得 +20 分。</p>
+          <p><strong>3. 花丸印章</strong>：完成今日生效的「每日」任務可獲 +20 分印章。家長可在設定中自訂目標數量（例如完成 3 項即可，或必須全部完成）。</p>
           <p><strong>4. 獎勵小舖</strong>：用積分兌換獎勵，需家長密碼確認。</p>
-          <p><strong>5. 家長設定</strong>：管理小朋友檔案、密碼、手動加減分及備份。</p>
-          <p><strong>6. 多位小朋友</strong>：可建立多個檔案並隨時切換（需密碼）。</p>
+          <p><strong>5. 家長設定</strong>：管理小朋友檔案、密碼、印章目標、手動加減分及備份。</p>
+          <p><strong>6. 多位小朋友</strong>：可建立多個檔案並隨時切換（需密碼）。每位小朋友可有獨立的印章目標。</p>
           <p style="margin-top:8px; color:var(--text-muted);">提示：建議定期匯出 JSON 備份，以防清除瀏覽器資料。</p>`,
         modal_pin_title: '🔐 請輸入 6 位數家長密碼',
         pin_clear: '清除',
@@ -2532,6 +2552,14 @@
         set_pin_confirm_lbl: 'Confirm New 6-Digit PIN',
         btn_update_pin: '🔒 Update Parent PIN',
         set_manual_title: '🪙 Manual Points Adjustment',
+        set_stamp_title: '💮 Daily Stamp Target',
+        set_stamp_desc: 'How many of today\'s daily tasks must be finished to earn the +20 stamp. 0 = must finish all.',
+        set_stamp_target_lbl: 'Target count (0 = all)',
+        btn_save_stamp: '💾 Save Stamp Target',
+        daily_bonus_progress_target: '💮 Daily Stamp +{bonus} pts ({done}/{need}, {total} today)',
+        alert_stamp_all: '✅ Set to “must finish all of today\'s daily tasks” to earn the stamp.',
+        alert_stamp_target: '✅ {name} now needs {n} of today\'s daily tasks to earn the stamp.',
+
         set_manual_kid_hint: 'Adjusting for: {avatar} {name} (Balance: {bal} pts)',
         set_manual_pts_lbl: 'Points to Add / Deduct (e.g. 10 or -10)',
         set_manual_note_lbl: 'Reason Note (Optional)',
@@ -2548,10 +2576,10 @@
         bug_report_placeholder: 'Thank you for the report! Please describe the issue to the designer, or submit via Google Form later.\n(Link coming soon)',
         user_manual_html: `<p><strong>1. Daily Tasks</strong>: Complete tasks to earn points. Daily tasks auto-reset at midnight.</p>
           <p><strong>2. Active Days</strong>: Parents can set which weekdays a task appears (e.g. weekdays only / weekends). The list filters automatically.</p>
-          <p><strong>3. Hanamaru Stamp</strong>: Finish all "Daily" tasks that are scheduled for today to earn an extra +20 pts bonus.</p>
+          <p><strong>3. Hanamaru Stamp</strong>: Finish today's active "Daily" tasks to earn a +20 pts stamp. Parents can set a custom target (e.g. complete 3 tasks, or require all of them).</p>
           <p><strong>4. Reward Store</strong>: Redeem points for rewards (requires Parent PIN).</p>
-          <p><strong>5. Parent Settings</strong>: Manage kid profiles, PIN, manual points, and backups.</p>
-          <p><strong>6. Multiple Kids</strong>: Create several profiles and switch anytime (PIN required).</p>
+          <p><strong>5. Parent Settings</strong>: Manage kid profiles, PIN, stamp target, manual points, and backups.</p>
+          <p><strong>6. Multiple Kids</strong>: Create several profiles and switch anytime (PIN required). Each kid can have their own stamp target.</p>
           <p style="margin-top:8px; color:var(--text-muted);">Tip: Export a JSON backup regularly in case browser data is cleared.</p>`,
         modal_pin_title: '🔐 Enter 6-Digit Parent PIN',
         pin_clear: 'Clear',
@@ -2846,6 +2874,23 @@
       return isTaskActiveOnDate(task, new Date());
     }
 
+    /** Returns { dailyTasks, done, need, allDone } for the 花丸 stamp of the active day */
+    function getDailyStampStatus(kid) {
+      const dailyTasks = kid.tasks.filter(t =>
+        (t.frequency || 'daily') === 'daily' && isTaskActiveToday(t)
+      );
+      const done = dailyTasks.filter(t => t.checked).length;
+      const target = Math.max(0, parseInt(kid.dailyStampTarget, 10) || 0);
+      // 0 = require all; otherwise require at least N (capped by available tasks)
+      const need = target === 0 ? dailyTasks.length : Math.min(target, dailyTasks.length);
+      return {
+        dailyTasks,
+        done,
+        need,
+        allDone: dailyTasks.length > 0 && done >= need
+      };
+    }
+
     function formatActiveDaysBadge(task) {
       const days = normalizeActiveDays(task.activeDays);
       if (days.length === 7) return null; // every day — no badge needed
@@ -2874,6 +2919,7 @@
         balance: 0,
         todayEarned: 0,
         streakEarned: false,
+        dailyStampTarget: 0,   // 0 = require ALL active daily tasks today
         history: [],
         dailyHistory: {},
         lastDailyReset: getLocalDateStr(now),
@@ -3471,6 +3517,7 @@
         balance: Math.max(0, typeof k.balance === 'number' ? k.balance : 0),
         todayEarned: Math.max(0, typeof k.todayEarned === 'number' ? k.todayEarned : 0),
         streakEarned: Boolean(k.streakEarned),
+        dailyStampTarget: Math.max(0, Math.min(30, parseInt(k.dailyStampTarget, 10) || 0)),
         history: Array.isArray(k.history) ? k.history : [],
         dailyHistory: (k.dailyHistory && typeof k.dailyHistory === 'object') ? k.dailyHistory : {},
         lastDailyReset: k.lastDailyReset || getLocalDateStr(now),
@@ -3715,14 +3762,11 @@
       document.getElementById('progress-text').textContent = t('progress_text', { done: visibleDone, total: visibleTotal });
       document.getElementById('today-points-text').textContent = t('today_earned', { pts: kid.todayEarned });
 
-      // Daily All-Complete Bonus: only daily tasks that are scheduled for TODAY
-      const dailyTasks = kid.tasks.filter(task =>
-        (task.frequency || 'daily') === 'daily' && isTaskActiveToday(task)
-      );
-      const dailyDone = dailyTasks.filter(task => task.checked).length;
+      // Daily stamp (花丸) — uses per-kid target (0 = all)
+      const stamp = getDailyStampStatus(kid);
       const bonusPill = document.getElementById('daily-bonus-pill');
 
-      if (dailyTasks.length === 0) {
+      if (stamp.dailyTasks.length === 0) {
         bonusPill.classList.remove('earned');
         bonusPill.textContent = t('daily_bonus_none');
       } else if (kid.streakEarned) {
@@ -3730,21 +3774,31 @@
         bonusPill.textContent = t('daily_bonus_earned', { bonus: DAILY_STREAK_BONUS });
       } else {
         bonusPill.classList.remove('earned');
-        bonusPill.textContent = t('daily_bonus_progress', {
-          bonus: DAILY_STREAK_BONUS,
-          done: dailyDone,
-          total: dailyTasks.length
-        });
+        // Show target when it is not "all"
+        if ((kid.dailyStampTarget || 0) > 0) {
+          bonusPill.textContent = t('daily_bonus_progress_target', {
+            bonus: DAILY_STREAK_BONUS,
+            done: stamp.done,
+            need: stamp.need,
+            total: stamp.dailyTasks.length
+          });
+        } else {
+          bonusPill.textContent = t('daily_bonus_progress', {
+            bonus: DAILY_STREAK_BONUS,
+            done: stamp.done,
+            total: stamp.dailyTasks.length
+          });
+        }
       }
 
-      // Mascot encouragement based on today's daily progress
-      const dailyPct = dailyTasks.length > 0 ? (dailyDone / dailyTasks.length) * 100 : pct;
+      // Mascot encouragement based on stamp progress
+      const dailyPct = stamp.need > 0 ? (stamp.done / stamp.need) * 100 : pct;
       let mascotKey = 'mascot_0';
-      if (dailyTasks.length > 0 && dailyDone === dailyTasks.length) {
+      if (stamp.allDone) {
         mascotKey = 'mascot_all';
       } else if (dailyPct >= 50) {
         mascotKey = 'mascot_mid';
-      } else if (dailyPct > 0) {
+      } else if (stamp.done > 0) {
         mascotKey = 'mascot_low';
       }
       document.getElementById('mascot-msg').textContent = t(mascotKey, { name: kid.name });
@@ -3799,14 +3853,10 @@
         spawnFloatingPoints(anchorEl, `-${task.points}`, false);
       }
 
-      // Daily All-Complete Bonus: only daily tasks scheduled for TODAY (activeDays)
-      const dailyTasks = kid.tasks.filter(item =>
-        (item.frequency || 'daily') === 'daily' && isTaskActiveToday(item)
-      );
-      const dailyCompleted = dailyTasks.filter(item => item.checked).length;
-      const allDailyDone = dailyTasks.length > 0 && dailyCompleted === dailyTasks.length;
+      // Daily stamp (花丸) using per-kid target
+      const stamp = getDailyStampStatus(kid);
 
-      if (allDailyDone && !kid.streakEarned) {
+      if (stamp.allDone && !kid.streakEarned) {
         kid.streakEarned = true;
         kid.balance += DAILY_STREAK_BONUS;
         kid.todayEarned += DAILY_STREAK_BONUS;
@@ -3817,8 +3867,8 @@
         playSound('celebrate');
         triggerConfetti(true);
         showAlert(t('alert_streak_won', { name: kid.name, bonus: DAILY_STREAK_BONUS }), '💮');
-      } else if (!allDailyDone && kid.streakEarned) {
-        // Revert streak bonus cleanly if a daily task is unchecked after earning it
+      } else if (!stamp.allDone && kid.streakEarned) {
+        // Revert stamp bonus if the count drops below the target
         kid.streakEarned = false;
         kid.balance = Math.max(0, kid.balance - DAILY_STREAK_BONUS);
         kid.todayEarned = Math.max(0, kid.todayEarned - DAILY_STREAK_BONUS);
@@ -4417,6 +4467,9 @@
         bal: activeKid.balance
       });
 
+      const stampInput = document.getElementById('input-stamp-target');
+      if (stampInput) stampInput.value = activeKid.dailyStampTarget || 0;
+
       const list = document.getElementById('settings-kids-list');
       list.innerHTML = '';
 
@@ -4591,6 +4644,47 @@
       renderAll();
       playSound(val > 0 ? 'check' : 'uncheck');
       showAlert(t('alert_pts_updated', { name: kid.name }), '🪙');
+    }
+
+    function saveStampTarget() {
+      const kid = getActiveKid();
+      if (!kid) return;
+      let val = parseInt(document.getElementById('input-stamp-target').value, 10);
+      if (isNaN(val) || val < 0) val = 0;
+      val = Math.min(30, val);
+      kid.dailyStampTarget = val;
+      // Re-evaluate stamp immediately in case the new target is already met / no longer met
+      const stamp = getDailyStampStatus(kid);
+      const todayStr = getLocalDateStr();
+      const dailyRecord = getDailyRecord(kid, todayStr);
+
+      if (stamp.allDone && !kid.streakEarned) {
+        kid.streakEarned = true;
+        kid.balance += DAILY_STREAK_BONUS;
+        kid.todayEarned += DAILY_STREAK_BONUS;
+        dailyRecord.pointsEarned = (dailyRecord.pointsEarned || 0) + DAILY_STREAK_BONUS;
+        dailyRecord.streakBonus = true;
+        addHistoryLog(kid, t('log_streak_add'), `+${DAILY_STREAK_BONUS}`);
+        playSound('celebrate');
+        triggerConfetti(true);
+      } else if (!stamp.allDone && kid.streakEarned) {
+        kid.streakEarned = false;
+        kid.balance = Math.max(0, kid.balance - DAILY_STREAK_BONUS);
+        kid.todayEarned = Math.max(0, kid.todayEarned - DAILY_STREAK_BONUS);
+        dailyRecord.pointsEarned = Math.max(0, (dailyRecord.pointsEarned || 0) - DAILY_STREAK_BONUS);
+        dailyRecord.streakBonus = false;
+        addHistoryLog(kid, t('log_streak_undo'), `-${DAILY_STREAK_BONUS}`);
+        playSound('uncheck');
+      } else {
+        playSound('check');
+      }
+
+      saveData();
+      renderAll();
+      const msg = val === 0
+        ? t('alert_stamp_all')
+        : t('alert_stamp_target', { n: val, name: kid.name });
+      showAlert(msg, '💮');
     }
 
     // =========================================================================
