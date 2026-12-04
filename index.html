@@ -1819,7 +1819,7 @@
           <div id="mascot-avatar" class="mascot-bubble-avatar" onclick="pokeMascot()" title="Tap me!">🐱</div>
           <div class="mascot-speech">
             <div id="mascot-msg" class="mascot-msg">新的一天開始啦，一起加油吧！✨</div>
-            <div id="daily-bonus-pill" class="daily-bonus-pill">💮 每日全完成獎勵 +20分 (0/0)</div>
+            <div id="daily-bonus-pill" class="daily-bonus-pill">💮 花丸印章 +20分 (0/0)</div>
           </div>
         </div>
         <div class="progress-bar-bg">
@@ -1894,7 +1894,7 @@
 
           <div class="cal-legend">
             <span data-i18n="cal_legend_star">⭐ 完成任務</span>
-            <span data-i18n="cal_legend_hanamaru">💮 每日全完成印章 (+20)</span>
+            <span data-i18n="cal_legend_hanamaru">💮 花丸印章（獎勵積分）</span>
           </div>
         </div>
 
@@ -1990,14 +1990,26 @@
           <hr style="border:none; border-top:2px dashed var(--border-warm); margin:6px 0 14px 0;">
 
           <h3 style="font-size:16px; font-weight:900; margin-bottom:6px;" data-i18n="set_stamp_title">💮 每日花丸印章目標</h3>
-          <p style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:10px;" data-i18n="set_stamp_desc">設定完成多少項「今日每日任務」即可獲得 +20 分印章。填 0 = 必須全部完成。</p>
+          <p style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:10px;" data-i18n="set_stamp_desc">家長指定「關鍵任務」。小朋友必須完成今日所有關鍵任務，才可獲得花丸印章獎勵。其他任務完成與否不影響印章。若尚未指定任何關鍵任務，則回退為「完成今日全部每日任務」。</p>
 
-          <div class="input-group">
-            <label for="input-stamp-target" data-i18n="set_stamp_target_lbl">目標完成數量（0 = 全部）</label>
-            <input type="number" id="input-stamp-target" min="0" max="30" value="0" placeholder="0">
+          <div class="input-group" style="margin-bottom:12px;">
+            <label for="input-stamp-bonus" data-i18n="set_stamp_bonus_lbl">完成關鍵任務後獲得的積分（花丸獎勵）</label>
+            <div style="display:flex; gap:8px; align-items:stretch;">
+              <input type="number" id="input-stamp-bonus" min="0" max="500" value="20" placeholder="20" style="flex:1;">
+              <button type="button" class="btn btn-soft" style="white-space:nowrap;" onclick="saveStampBonus()" data-i18n="btn_save_stamp_bonus">💾 儲存</button>
+            </div>
           </div>
 
-          <button type="button" class="btn btn-soft" style="width:100%;" onclick="saveStampTarget()" data-i18n="btn_save_stamp">💾 儲存印章目標</button>
+          <div id="key-tasks-list" style="margin-bottom:12px;"></div>
+
+          <div class="input-group" style="margin-bottom:10px;">
+            <label for="select-add-key-task" data-i18n="set_stamp_add_lbl">新增關鍵任務</label>
+            <div style="display:flex; gap:8px; align-items:stretch;">
+              <select id="select-add-key-task" style="flex:1;"></select>
+              <button type="button" class="btn btn-soft" style="white-space:nowrap;" onclick="addKeyTaskFromSelect()" data-i18n="btn_add_key">＋ 加入</button>
+            </div>
+          </div>
+          <p style="font-size:12px; font-weight:700; color:var(--text-muted); margin-top:4px;" data-i18n="set_stamp_hint">提示：亦可在「編輯任務」中勾選「關鍵任務」。</p>
         </div>
 
         <!-- Card 4: Backup, Restore & Factory Reset -->
@@ -2029,8 +2041,15 @@
         <!-- Card 6: Bug Report, Version & Copyright -->
         <div class="card" style="grid-column: 1 / -1;">
           <h3 style="font-size:18px; font-weight:900; margin-bottom:12px;" data-i18n="set_about_title">ℹ️ 關於本應用</h3>
-          <p style="font-size:14px; font-weight:700; color:var(--text-muted); margin-bottom:12px;" id="app-version-display">版本 Version 3.1.0</p>
+          <p style="font-size:14px; font-weight:700; color:var(--text-muted); margin-bottom:8px;" id="app-version-display">版本 Version 4.3.0</p>
+          <p style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:12px;" id="app-update-status"></p>
           <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+            <button type="button" class="btn btn-matcha" style="width:100%;" id="btn-check-update" onclick="manualCheckForUpdate()">
+              🔄 檢查更新 / Check for Updates
+            </button>
+            <button type="button" class="btn btn-soft" style="width:100%; display:none;" id="btn-force-update" onclick="performAppUpdate()">
+              ✨ 立即更新到最新版本
+            </button>
             <button type="button" class="btn btn-soft" style="width:100%;" id="btn-bug-report" onclick="openBugReport()">
               🐛 回報問題 / Bug Report
             </button>
@@ -2161,6 +2180,12 @@
         <label for="input-task-pts" data-i18n="task_pts_lbl">獲得分數 (1–500)</label>
         <input type="number" id="input-task-pts" value="5" min="1" max="500">
       </div>
+      <div class="input-group" style="margin-top:4px;">
+        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:800;">
+          <input type="checkbox" id="input-task-iskey" style="width:20px; height:20px; accent-color:var(--coral);">
+          <span data-i18n="task_iskey_lbl">💮 關鍵任務（必須完成才可獲花丸印章）</span>
+        </label>
+      </div>
       <div style="display:flex; gap:10px; margin-top:16px;">
         <button type="button" class="btn btn-soft" style="flex:1;" onclick="closeModal('modal-task')" data-i18n="btn_cancel">取消</button>
         <button type="button" class="btn btn-matcha" style="flex:1.5;" onclick="saveTaskForm()" data-i18n="btn_save">儲存</button>
@@ -2219,6 +2244,40 @@
     </div>
   </div>
 
+  <!-- MODAL: INSTALL APP PROMPT (shown once in parent settings) -->
+  <div id="modal-install-prompt" class="modal-overlay" style="z-index:1050;">
+    <div class="modal-box" style="max-width:400px; text-align:center;">
+      <div style="font-size:2.6rem; margin-bottom:8px;">📱</div>
+      <h3 style="font-size:18px; font-weight:900; margin-bottom:10px;" data-i18n="install_prompt_title">安裝 Kid's Task 到主畫面</h3>
+      <p style="font-size:14px; font-weight:700; color:var(--text-muted); margin-bottom:12px; line-height:1.55;" data-i18n="install_prompt_desc">把應用加到主畫面後，即使沒有網絡也能使用，更像真正的 App！</p>
+      <p id="install-prompt-mode-hint" style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:14px; line-height:1.5;"></p>
+      <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:16px; font-size:13px; font-weight:700; cursor:pointer;">
+        <input type="checkbox" id="chk-hide-install-prompt" style="width:18px; height:18px; accent-color:var(--coral);">
+        <span data-i18n="install_dont_show">以後不再顯示此提示</span>
+      </label>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <!-- Label is set dynamically: native install vs guide (do NOT use data-i18n here) -->
+        <button type="button" class="btn btn-matcha" style="width:100%;" id="btn-install-primary" onclick="handleInstallPrimary()">📲 立即安裝</button>
+        <button type="button" class="btn btn-soft" style="width:100%; display:none;" id="btn-install-guide-secondary" onclick="openInstallGuideFromPrompt()">📲 查看安裝教學</button>
+        <button type="button" class="btn btn-soft" style="width:100%;" id="btn-install-later" onclick="closeInstallPrompt()" data-i18n="install_btn_later">稍後再說</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MOBILE INSTALL GUIDE -->
+  <div id="modal-install-guide" class="modal-overlay" style="z-index:1060;">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 data-i18n="install_guide_title">📲 安裝教學</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modal-install-guide')">✕</button>
+      </div>
+      <div id="install-guide-content" style="font-size:14px; font-weight:700; line-height:1.65; color:var(--text-main);"></div>
+      <div style="margin-top:18px;">
+        <button type="button" class="btn btn-matcha" style="width:100%;" onclick="closeModal('modal-install-guide')" data-i18n="install_guide_ok">好的，明白了</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CUSTOM ALERT NOTIFICATION -->
   <div id="modal-alert" class="modal-overlay" style="z-index:1100;">
     <div class="modal-box" style="text-align:center; max-width:380px;">
@@ -2250,8 +2309,8 @@
     // 1. CONSTANTS, AVATARS, STARTER TEMPLATES & BILINGUAL DICTIONARY (zh-HK / en)
     // =========================================================================
     const STORAGE_KEY = 'kids_routine_app_v4';
-    const APP_VERSION = '4.1.0';
-    const DAILY_STREAK_BONUS = 20;
+    const APP_VERSION = '4.3.1';
+    const DAILY_STREAK_BONUS = 20; // default 花丸 stamp reward; per-kid stampBonus can override
     const AVATAR_OPTIONS = ['🐱', '🐰', '🐻', '🦊', '🐼', '🐶', '🐥', '🦄', '🦖', '🍓'];
 
     const DEFAULT_TASKS_TEMPLATE = [
@@ -2297,6 +2356,7 @@
         freq_daily: '每日',
         freq_weekly: '每週',
         freq_monthly: '每月',
+        badge_key: '關鍵',
         sec_morning: '☀️ 早晨時段',
         sec_afternoon: '🌤️ 下午時段',
         sec_evening: '🌙 晚上時段',
@@ -2304,12 +2364,13 @@
         progress_text: '已完成 {done} / {total} 項',
         today_earned: '今日獲得 +{pts} 分',
         daily_bonus_progress: '💮 每日全完成印章 +{bonus}分（{done}/{total}）',
-        daily_bonus_earned: '💮 已達成每日全完成印章 +{bonus}分！',
-        daily_bonus_none: '💮 新增每日任務即可挑戰全完成印章',
+        daily_bonus_progress_key: '💮 關鍵任務印章 +{bonus}分（{done}/{need}）',
+        daily_bonus_earned: '💮 已達成花丸印章 +{bonus}分！',
+        daily_bonus_none: '💮 指定關鍵任務或新增每日任務即可挑戰花丸印章',
         mascot_0: '新的一天開始啦，{name}，一齊完成第一個任務啦！🌱',
         mascot_low: '好棒的開始！{name} 繼續加油，就快儲到更多積分啦！✨',
         mascot_mid: '嘩！已完成一半以上啦，{name} 真係好叻！加油衝刺！🎀',
-        mascot_all: '太犀利啦！{name} 今日所有每日任務大滿貫！送你一個花丸印章 💮',
+        mascot_all: '太犀利啦！{name} 今日關鍵任務大滿貫！送你一個花丸印章 💮',
         mascot_poke: [
           '{name} 你好乖呀，繼續努力！🌟',
           '每日做少少，好習慣就養成啦！🍀',
@@ -2338,13 +2399,13 @@
         cal_date_fmt: '{y} 年 {m} 月 {d} 日紀錄',
         cal_weekdays: ['日', '一', '二', '三', '四', '五', '六'],
         cal_legend_star: '⭐ 完成任務',
-        cal_legend_hanamaru: '💮 每日全完成印章 (+20)',
+        cal_legend_hanamaru: '💮 花丸印章（獎勵積分）',
         cal_no_record: '這一天未有任務或兌換紀錄 📭',
         cal_day_pts: '當天獲得淨積分',
         cal_day_tasks: '✓ 已完成任務 ({n})',
         cal_day_rewards: '🎁 已兌換獎勵 ({n})',
         cal_day_manual: '⚙️ 家長手動調整 ({n})',
-        cal_day_streak_tag: '💮 獲得每日全完成獎勵 +20 分！',
+        cal_day_streak_tag: '💮 獲得花丸印章獎勵！',
         store_title: '🎁 獎勵兌換小舖',
         store_sub: '努力完成作息賺積分，找爸爸媽媽兌換小禮物吧！',
         store_empty: '小舖仲未有獎勵，請家長按右上角新增！',
@@ -2358,10 +2419,64 @@
         btn_update_pin: '🔒 更新家長密碼',
         set_manual_title: '🪙 手動調整積分',
         set_stamp_title: '💮 每日花丸印章目標',
-        set_stamp_desc: '設定完成多少項「今日每日任務」即可獲得 +20 分印章。填 0 = 必須全部完成。',
-        set_stamp_target_lbl: '目標完成數量（0 = 全部）',
-        btn_save_stamp: '💾 儲存印章目標',
-        daily_bonus_progress_target: '💮 每日印章 +{bonus}分（{done}/{need}，今日共 {total} 項）',
+        set_stamp_desc: '家長指定「關鍵任務」。小朋友必須完成今日所有關鍵任務，才可獲得花丸印章獎勵。其他任務完成與否不影響印章。若尚未指定任何關鍵任務，則回退為「完成今日全部每日任務」。',
+        set_stamp_bonus_lbl: '完成關鍵任務後獲得的積分（花丸獎勵）',
+        btn_save_stamp_bonus: '💾 儲存',
+        alert_stamp_bonus_saved: '✅ 已為 {name} 設定花丸獎勵為 {n} 分。',
+        log_stamp_bonus_adjust: '💮 調整花丸印章獎勵差額',
+        set_stamp_add_lbl: '新增關鍵任務',
+        set_stamp_empty: '尚未指定關鍵任務（將使用「全部每日任務」作為目標）',
+        set_stamp_select_ph: '— 選擇任務加入 —',
+        set_stamp_no_more: '（沒有可加入的任務）',
+        set_stamp_hint: '提示：亦可在「編輯任務」中勾選「關鍵任務」。',
+        btn_add_key: '＋ 加入',
+        btn_remove_key: '移除關鍵',
+        task_iskey_lbl: '💮 關鍵任務（必須完成才可獲花丸印章）',
+        alert_key_added: '✅ 已將「{name}」設為關鍵任務。',
+        alert_key_removed: '✅ 已將「{name}」從關鍵任務移除。',
+        install_prompt_title: '安裝 Kid\'s Task 到主畫面',
+        install_prompt_desc: '把應用加到主畫面後，即使沒有網絡也能使用，更像真正的 App！',
+        install_dont_show: '以後不再顯示此提示',
+        install_btn_now: '📲 立即安裝',
+        install_btn_guide: '📲 查看安裝教學',
+        install_btn_later: '稍後再說',
+        install_success: '🎉 已成功安裝！可從主畫面開啟。',
+        install_dismissed: '尚未安裝。你可稍後再試，或查看安裝教學。',
+        install_desktop_hint: '請使用瀏覽器選單中的「安裝應用程式」或「加到主畫面」功能。',
+        install_hint_native: '此裝置支援一鍵安裝。按「立即安裝」即可。',
+        install_hint_ios: 'iPhone / iPad 需手動加入主畫面。請按「查看安裝教學」。',
+        install_hint_android: '請按「查看安裝教學」依照步驟加入主畫面。',
+        install_hint_desktop: '請按「查看安裝教學」了解如何安裝。',
+        install_guide_title: '📲 安裝教學',
+        install_guide_ok: '好的，明白了',
+        install_guide_ios: `<p style="margin-bottom:10px;"><strong>iPhone / iPad（請用 Safari 開啟）</strong></p>
+          <ol style="padding-left:20px; margin:0 0 12px 0;">
+            <li>點擊底部（或頂部）的 <strong>分享</strong> 按鈕 <span style="display:inline-block;padding:0 4px;border:1.5px solid currentColor;border-radius:4px;font-size:12px;">□↑</span>。</li>
+            <li>在選單中向下滑動，選擇 <strong>加入主畫面</strong> / Add to Home Screen。</li>
+            <li>確認名稱後按右上角 <strong>加入</strong>。</li>
+          </ol>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:8px;">⚠️ 請使用 <strong>Safari</strong>；Chrome 等瀏覽器在 iOS 上通常沒有「加入主畫面」選項。</p>
+          <p style="color:var(--text-muted); font-size:13px;">安裝後可離線使用，並以全螢幕方式開啟。</p>`,
+        install_guide_android: `<p style="margin-bottom:10px;"><strong>Android（Chrome / Edge）</strong></p>
+          <ol style="padding-left:20px; margin:0 0 12px 0;">
+            <li>點擊右上角 <strong>⋮ 選單</strong>。</li>
+            <li>選擇 <strong>安裝應用程式</strong>、<strong>安裝 App</strong> 或 <strong>加到主畫面</strong>。</li>
+            <li>確認安裝即可。</li>
+          </ol>
+          <p style="color:var(--text-muted); font-size:13px;">若選單沒有安裝選項，可稍後再試，或確認本站以 HTTPS 開啟。</p>`,
+        install_guide_desktop: `<p style="margin-bottom:10px;"><strong>電腦瀏覽器（Chrome / Edge）</strong></p>
+          <ol style="padding-left:20px; margin:0 0 12px 0;">
+            <li>查看網址列右側是否有 <strong>安裝</strong> 圖示（⊕ 或電腦圖示）。</li>
+            <li>或開啟瀏覽器選單（⋮），選擇 <strong>安裝 Kid's Task</strong> / <strong>安裝應用程式</strong>。</li>
+            <li>確認後即可從桌面或開始選單開啟。</li>
+          </ol>
+          <p style="color:var(--text-muted); font-size:13px;">Safari（macOS）請用「檔案 → 加入 Dock」或分享選單中的加入選項。</p>`,
+        btn_check_update: '🔄 檢查更新',
+        btn_force_update: '✨ 立即更新到最新版本',
+        update_checking: '正在檢查更新…',
+        update_latest: '✅ 已是最新版本（{v}）',
+        update_available: '✨ 發現新版本 {v}，可立即更新',
+        update_check_fail: '無法檢查更新（可能離線中）',
         alert_stamp_all: '✅ 已設為「必須完成今日全部每日任務」才可獲得印章。',
         alert_stamp_target: '✅ 已為 {name} 設定：完成 {n} 項今日每日任務即可獲得印章。',
 
@@ -2378,13 +2493,13 @@
         set_manual_help_title: '📖 使用說明',
         set_about_title: 'ℹ️ 關於本應用',
         bug_report_btn: '🐛 回報問題 / Bug Report',
-        bug_report_placeholder: '感謝回報！請將問題描述寄至設計師，或稍後透過 Google 表單提交。\n（連結即將提供）',
+        bug_report_placeholder: '感謝回報！已開啟 Google 表單。若未能自動開啟，請手動前往表單提交問題描述。',
         user_manual_html: `<p><strong>1. 每日任務</strong>：完成任務可獲得積分。每日任務會在午夜自動重置。</p>
           <p><strong>2. 生效日子</strong>：家長可為任務設定只在特定日子出現（例如平日 / 週末），清單會自動過濾。</p>
-          <p><strong>3. 花丸印章</strong>：完成今日生效的「每日」任務可獲 +20 分印章。家長可在設定中自訂目標數量（例如完成 3 項即可，或必須全部完成）。</p>
+          <p><strong>3. 花丸印章</strong>：家長指定「關鍵任務」。小朋友必須完成今日所有關鍵任務，才可獲得花丸印章獎勵（積分可在設定中自訂）。其他任務完成與否不影響印章。若未指定關鍵任務，則回退為完成今日全部每日任務。</p>
           <p><strong>4. 獎勵小舖</strong>：用積分兌換獎勵，需家長密碼確認。</p>
-          <p><strong>5. 家長設定</strong>：管理小朋友檔案、密碼、印章目標、手動加減分及備份。</p>
-          <p><strong>6. 多位小朋友</strong>：可建立多個檔案並隨時切換（需密碼）。每位小朋友可有獨立的印章目標。</p>
+          <p><strong>5. 家長設定</strong>：管理小朋友檔案、密碼、關鍵任務清單、手動加減分及備份。</p>
+          <p><strong>6. 多位小朋友</strong>：可建立多個檔案並隨時切換（需密碼）。每位小朋友可有獨立的關鍵任務。</p>
           <p style="margin-top:8px; color:var(--text-muted);">提示：建議定期匯出 JSON 備份，以防清除瀏覽器資料。</p>`,
         modal_pin_title: '🔐 請輸入 6 位數家長密碼',
         pin_clear: '清除',
@@ -2423,12 +2538,12 @@
         reward_icon_lbl: '選擇圖示',
         log_task_done: '✅ 完成任務「{name}」',
         log_task_undo: '↩️ 取消任務「{name}」',
-        log_streak_add: '💮 達成每日全完成印章獎勵！',
-        log_streak_undo: '↩️ 取消每日全完成印章獎勵',
+        log_streak_add: '💮 達成花丸印章獎勵！',
+        log_streak_undo: '↩️ 取消花丸印章獎勵',
         log_redeem: '🎁 兌換獎勵「{name}」',
         log_manual: '⚙️ 家長調整積分',
         log_manual_note: '⚙️ 家長調整（{note}）',
-        alert_streak_won: '🎉 太棒了！{name} 今日所有每日任務全部完成！\n獲得花丸印章與加碼獎勵 +{bonus} 分！',
+        alert_streak_won: '🎉 太棒了！{name} 今日關鍵任務全部完成！\n獲得花丸印章與加碼獎勵 +{bonus} 分！',
         alert_redeem_ok: '🎉 {name} 成功兌換「{reward}」！\n快啲搵爸爸媽媽兌現獎賞啦！',
         alert_not_enough_pts: '積分仲差少少，繼續完成任務儲分啦！',
         alert_enter_task_name: '請輸入任務名稱喔！',
@@ -2492,6 +2607,7 @@
         freq_daily: 'Daily',
         freq_weekly: 'Weekly',
         freq_monthly: 'Monthly',
+        badge_key: 'Key',
         sec_morning: '☀️ Morning',
         sec_afternoon: '🌤️ Afternoon',
         sec_evening: '🌙 Evening',
@@ -2499,12 +2615,13 @@
         progress_text: 'Done {done} / {total} tasks',
         today_earned: 'Today +{pts} pts',
         daily_bonus_progress: '💮 Daily All-Done Bonus +{bonus} pts ({done}/{total})',
-        daily_bonus_earned: '💮 Daily All-Done Bonus Earned! +{bonus} pts',
-        daily_bonus_none: '💮 Add daily tasks to unlock the +20 bonus stamp',
+        daily_bonus_progress_key: '💮 Key Tasks Stamp +{bonus} pts ({done}/{need})',
+        daily_bonus_earned: '💮 Hanamaru Stamp Earned! +{bonus} pts',
+        daily_bonus_none: '💮 Assign key tasks or add daily tasks to unlock the stamp',
         mascot_0: 'A fresh day begins, {name}! Let\'s check off our first task! 🌱',
         mascot_low: 'Awesome start, {name}! Keep going to collect more coins! ✨',
         mascot_mid: 'Over halfway there! You\'re doing amazing, {name}! 🎀',
-        mascot_all: 'Superstar! {name} finished every daily task! Here\'s a Hanamaru stamp 💮',
+        mascot_all: 'Superstar! {name} finished every key task! Here\'s a Hanamaru stamp 💮',
         mascot_poke: [
           'You\'re doing great, {name}! Keep shining! 🌟',
           'Little habits every day build superpowers! 🍀',
@@ -2533,13 +2650,13 @@
         cal_date_fmt: '{mName} {d}, {y}',
         cal_weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
         cal_legend_star: '⭐ Tasks Done',
-        cal_legend_hanamaru: '💮 All-Daily Stamp (+20)',
+        cal_legend_hanamaru: '💮 Hanamaru Stamp (bonus pts)',
         cal_no_record: 'No tasks or rewards recorded on this day 📭',
         cal_day_pts: 'Net Points Earned',
         cal_day_tasks: '✓ Completed Tasks ({n})',
         cal_day_rewards: '🎁 Redeemed Rewards ({n})',
         cal_day_manual: '⚙️ Parent Adjustments ({n})',
-        cal_day_streak_tag: '💮 Earned Daily All-Done Bonus +20 pts!',
+        cal_day_streak_tag: '💮 Earned Hanamaru stamp bonus!',
         store_title: '🎁 Reward Store',
         store_sub: 'Collect coins from your routine and redeem fun rewards with Mom & Dad!',
         store_empty: 'No rewards yet! Parents can add rewards using the button above.',
@@ -2552,11 +2669,65 @@
         set_pin_confirm_lbl: 'Confirm New 6-Digit PIN',
         btn_update_pin: '🔒 Update Parent PIN',
         set_manual_title: '🪙 Manual Points Adjustment',
-        set_stamp_title: '💮 Daily Stamp Target',
-        set_stamp_desc: 'How many of today\'s daily tasks must be finished to earn the +20 stamp. 0 = must finish all.',
-        set_stamp_target_lbl: 'Target count (0 = all)',
-        btn_save_stamp: '💾 Save Stamp Target',
-        daily_bonus_progress_target: '💮 Daily Stamp +{bonus} pts ({done}/{need}, {total} today)',
+        set_stamp_title: '💮 Daily Hanamaru Stamp Goal',
+        set_stamp_desc: 'Parents assign key tasks. Kids must complete all of today\'s key tasks to earn the Hanamaru stamp reward. Other tasks do not count toward the stamp. If no key tasks are set, it falls back to finishing all of today\'s daily tasks.',
+        set_stamp_bonus_lbl: 'Points awarded for completing key tasks (stamp reward)',
+        btn_save_stamp_bonus: '💾 Save',
+        alert_stamp_bonus_saved: '✅ Stamp reward for {name} set to {n} pts.',
+        log_stamp_bonus_adjust: '💮 Stamp reward amount adjusted',
+        set_stamp_add_lbl: 'Add a key task',
+        set_stamp_empty: 'No key tasks assigned yet (will use “all daily tasks” as the goal)',
+        set_stamp_select_ph: '— Select a task to add —',
+        set_stamp_no_more: '(No more tasks to add)',
+        set_stamp_hint: 'Tip: You can also tick “Key task” when editing a task.',
+        btn_add_key: '+ Add',
+        btn_remove_key: 'Remove key',
+        task_iskey_lbl: '💮 Key task (must finish to earn Hanamaru stamp)',
+        alert_key_added: '✅ “{name}” is now a key task.',
+        alert_key_removed: '✅ “{name}” is no longer a key task.',
+        install_prompt_title: 'Install Kid\'s Task on your Home Screen',
+        install_prompt_desc: 'Add the app to your Home Screen so it works offline and feels like a real app!',
+        install_dont_show: 'Don\'t show this again',
+        install_btn_now: '📲 Install now',
+        install_btn_guide: '📲 Show install guide',
+        install_btn_later: 'Maybe later',
+        install_success: '🎉 Installed! You can open it from the Home Screen.',
+        install_dismissed: 'Not installed yet. You can try again later or open the install guide.',
+        install_desktop_hint: 'Use your browser menu → “Install app” or “Add to Home Screen”.',
+        install_hint_native: 'This device supports one-tap install. Tap “Install now”.',
+        install_hint_ios: 'On iPhone / iPad you must add it manually. Tap “Show install guide”.',
+        install_hint_android: 'Tap “Show install guide” and follow the steps.',
+        install_hint_desktop: 'Tap “Show install guide” to see how to install.',
+        install_guide_title: '📲 Install Guide',
+        install_guide_ok: 'OK, got it',
+        install_guide_ios: `<p style="margin-bottom:10px;"><strong>iPhone / iPad (use Safari)</strong></p>
+          <ol style="padding-left:20px; margin:0 0 12px 0;">
+            <li>Tap the <strong>Share</strong> button <span style="display:inline-block;padding:0 4px;border:1.5px solid currentColor;border-radius:4px;font-size:12px;">□↑</span> at the bottom (or top).</li>
+            <li>Scroll and choose <strong>Add to Home Screen</strong>.</li>
+            <li>Confirm the name and tap <strong>Add</strong>.</li>
+          </ol>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:8px;">⚠️ Use <strong>Safari</strong>; Chrome on iOS usually has no “Add to Home Screen” option.</p>
+          <p style="color:var(--text-muted); font-size:13px;">After installing you can use it offline in full-screen mode.</p>`,
+        install_guide_android: `<p style="margin-bottom:10px;"><strong>Android (Chrome / Edge)</strong></p>
+          <ol style="padding-left:20px; margin:0 0 12px 0;">
+            <li>Tap the <strong>⋮ menu</strong> in the top-right.</li>
+            <li>Choose <strong>Install app</strong>, <strong>Install</strong>, or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm to install.</li>
+          </ol>
+          <p style="color:var(--text-muted); font-size:13px;">If install is missing from the menu, try again later or open the site over HTTPS.</p>`,
+        install_guide_desktop: `<p style="margin-bottom:10px;"><strong>Desktop (Chrome / Edge)</strong></p>
+          <ol style="padding-left:20px; margin:0 0 12px 0;">
+            <li>Look for an <strong>Install</strong> icon in the address bar (⊕ or computer icon).</li>
+            <li>Or open the browser menu (⋮) and choose <strong>Install Kid's Task</strong> / <strong>Install app</strong>.</li>
+            <li>Confirm — then open it from the desktop or Start menu.</li>
+          </ol>
+          <p style="color:var(--text-muted); font-size:13px;">On macOS Safari, use File → Add to Dock or the share menu.</p>`,
+        btn_check_update: '🔄 Check for Updates',
+        btn_force_update: '✨ Update to Latest Version',
+        update_checking: 'Checking for updates…',
+        update_latest: '✅ You are on the latest version ({v})',
+        update_available: '✨ New version {v} is available',
+        update_check_fail: 'Could not check for updates (maybe offline)',
         alert_stamp_all: '✅ Set to “must finish all of today\'s daily tasks” to earn the stamp.',
         alert_stamp_target: '✅ {name} now needs {n} of today\'s daily tasks to earn the stamp.',
 
@@ -2573,13 +2744,13 @@
         set_manual_help_title: '📖 User Manual',
         set_about_title: 'ℹ️ About This App',
         bug_report_btn: '🐛 Report a Bug',
-        bug_report_placeholder: 'Thank you for the report! Please describe the issue to the designer, or submit via Google Form later.\n(Link coming soon)',
+        bug_report_placeholder: 'Thank you! The Google Form should open in a new tab. If it did not, please open the form manually to describe the issue.',
         user_manual_html: `<p><strong>1. Daily Tasks</strong>: Complete tasks to earn points. Daily tasks auto-reset at midnight.</p>
           <p><strong>2. Active Days</strong>: Parents can set which weekdays a task appears (e.g. weekdays only / weekends). The list filters automatically.</p>
-          <p><strong>3. Hanamaru Stamp</strong>: Finish today's active "Daily" tasks to earn a +20 pts stamp. Parents can set a custom target (e.g. complete 3 tasks, or require all of them).</p>
+          <p><strong>3. Hanamaru Stamp</strong>: Parents assign key tasks. Kids must complete all of today's key tasks to earn the Hanamaru stamp reward (points are configurable in settings). Other tasks do not count. If no key tasks are set, it falls back to finishing all of today's daily tasks.</p>
           <p><strong>4. Reward Store</strong>: Redeem points for rewards (requires Parent PIN).</p>
-          <p><strong>5. Parent Settings</strong>: Manage kid profiles, PIN, stamp target, manual points, and backups.</p>
-          <p><strong>6. Multiple Kids</strong>: Create several profiles and switch anytime (PIN required). Each kid can have their own stamp target.</p>
+          <p><strong>5. Parent Settings</strong>: Manage kid profiles, PIN, key-task list, manual points, and backups.</p>
+          <p><strong>6. Multiple Kids</strong>: Create several profiles and switch anytime (PIN required). Each kid can have their own key tasks.</p>
           <p style="margin-top:8px; color:var(--text-muted);">Tip: Export a JSON backup regularly in case browser data is cleared.</p>`,
         modal_pin_title: '🔐 Enter 6-Digit Parent PIN',
         pin_clear: 'Clear',
@@ -2618,12 +2789,12 @@
         reward_icon_lbl: 'Choose Icon',
         log_task_done: '✅ Completed "{name}"',
         log_task_undo: '↩️ Unchecked "{name}"',
-        log_streak_add: '💮 Daily All-Done Bonus!',
-        log_streak_undo: '↩️ Daily All-Done Bonus Reverted',
+        log_streak_add: '💮 Hanamaru Stamp Bonus!',
+        log_streak_undo: '↩️ Hanamaru Stamp Bonus Reverted',
         log_redeem: '🎁 Redeemed "{name}"',
         log_manual: '⚙️ Parent Points Adjustment',
         log_manual_note: '⚙️ Parent Adjustment ({note})',
-        alert_streak_won: '🎉 Amazing job, {name}! Every daily task is done!\nYou earned the Hanamaru stamp & +{bonus} bonus pts!',
+        alert_streak_won: '🎉 Amazing job, {name}! Every key task is done!\nYou earned the Hanamaru stamp & +{bonus} bonus pts!',
         alert_redeem_ok: '🎉 {name} redeemed "{reward}"!\nShow this to Mom or Dad to enjoy your reward!',
         alert_not_enough_pts: 'Not enough points yet — keep going with your tasks!',
         alert_enter_task_name: 'Please enter a task name!',
@@ -2758,8 +2929,11 @@
       soundEnabled: true,
       pinHash: '',
       activeKidId: null,
-      kids: []
+      kids: [],
+      hideInstallPrompt: false
     };
+
+    let deferredInstallPrompt = null; // beforeinstallprompt event (Chrome/Edge)
 
     let currentTab = 'checklist';
     let currentFreqFilter = 'all';
@@ -2874,20 +3048,27 @@
       return isTaskActiveOnDate(task, new Date());
     }
 
-    /** Returns { dailyTasks, done, need, allDone } for the 花丸 stamp of the active day */
+    /** Returns { keyTasks, dailyTasks, done, need, allDone } for the 花丸 stamp of the active day.
+     *  Stamp is earned only when ALL key tasks that are active today are completed.
+     *  If no key tasks are designated (or none active today), falls back to requiring
+     *  all active daily tasks (classic behaviour) so existing setups keep working. */
     function getDailyStampStatus(kid) {
+      const keyTasks = kid.tasks.filter(t =>
+        Boolean(t.isKey) && isTaskActiveToday(t)
+      );
+      // Fallback pool when no key tasks are set
       const dailyTasks = kid.tasks.filter(t =>
         (t.frequency || 'daily') === 'daily' && isTaskActiveToday(t)
       );
-      const done = dailyTasks.filter(t => t.checked).length;
-      const target = Math.max(0, parseInt(kid.dailyStampTarget, 10) || 0);
-      // 0 = require all; otherwise require at least N (capped by available tasks)
-      const need = target === 0 ? dailyTasks.length : Math.min(target, dailyTasks.length);
+      const relevant = keyTasks.length > 0 ? keyTasks : dailyTasks;
+      const done = relevant.filter(t => t.checked).length;
+      const need = relevant.length;
       return {
+        keyTasks,
         dailyTasks,
         done,
         need,
-        allDone: dailyTasks.length > 0 && done >= need
+        allDone: need > 0 && done >= need
       };
     }
 
@@ -2919,13 +3100,21 @@
         balance: 0,
         todayEarned: 0,
         streakEarned: false,
-        dailyStampTarget: 0,   // 0 = require ALL active daily tasks today
+        dailyStampTarget: 0,   // legacy (ignored); key tasks (isKey) control the stamp
+        stampBonus: DAILY_STREAK_BONUS, // 花丸 coins reward when all key tasks done
         history: [],
         dailyHistory: {},
         lastDailyReset: getLocalDateStr(now),
         lastWeeklyReset: getLocalMondayStr(now),
         lastMonthlyReset: getLocalMonthStr(now)
       };
+    }
+
+    function getStampBonus(kid) {
+      if (!kid) return DAILY_STREAK_BONUS;
+      const v = parseInt(kid.stampBonus, 10);
+      if (isNaN(v) || v < 0) return DAILY_STREAK_BONUS;
+      return Math.min(500, v);
     }
 
     function getActiveKid() {
@@ -3475,7 +3664,8 @@
           soundEnabled: parsed.soundEnabled !== false,
           pinHash: parsed.pinHash,
           activeKidId: parsed.activeKidId || parsed.kids[0].id,
-          kids: parsed.kids.map(normalizeKidObject)
+          kids: parsed.kids.map(normalizeKidObject),
+          hideInstallPrompt: Boolean(parsed.hideInstallPrompt)
         };
         // Persist under the new key and clean up old key after successful migration
         saveData();
@@ -3504,7 +3694,8 @@
           frequency: ['daily', 'weekly', 'monthly'].includes(task.frequency) ? task.frequency : 'daily',
           points: Math.max(1, Math.min(500, parseInt(task.points, 10) || 5)),
           checked: Boolean(task.checked),
-          activeDays: normalizeActiveDays(task.activeDays)
+          activeDays: normalizeActiveDays(task.activeDays),
+          isKey: Boolean(task.isKey)
         })) : JSON.parse(JSON.stringify(DEFAULT_TASKS_TEMPLATE)),
         rewards: Array.isArray(k.rewards) ? k.rewards.map(r => ({
           id: r.id || ('r_' + Math.random().toString(36).slice(2)),
@@ -3518,6 +3709,11 @@
         todayEarned: Math.max(0, typeof k.todayEarned === 'number' ? k.todayEarned : 0),
         streakEarned: Boolean(k.streakEarned),
         dailyStampTarget: Math.max(0, Math.min(30, parseInt(k.dailyStampTarget, 10) || 0)),
+        stampBonus: (() => {
+          const v = parseInt(k.stampBonus, 10);
+          if (isNaN(v) || v < 0) return DAILY_STREAK_BONUS;
+          return Math.min(500, v);
+        })(),
         history: Array.isArray(k.history) ? k.history : [],
         dailyHistory: (k.dailyHistory && typeof k.dailyHistory === 'object') ? k.dailyHistory : {},
         lastDailyReset: k.lastDailyReset || getLocalDateStr(now),
@@ -3548,14 +3744,235 @@
     }
 
     function performAppUpdate() {
-      // Smooth update: mark current build as seen, persist, then reload
+      // Ask waiting service worker to take control, then reload
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.getRegistration().then((reg) => {
+          if (reg && reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        }).catch(() => {});
+      }
       state.appVersion = APP_VERSION;
       saveData();
       playSound('check');
-      // Small delay so the user sees the button feedback before refresh
       setTimeout(() => {
         location.reload();
-      }, 180);
+      }, 220);
+    }
+
+    function manualCheckForUpdate() {
+      const statusEl = document.getElementById('app-update-status');
+      const forceBtn = document.getElementById('btn-force-update');
+      if (statusEl) statusEl.textContent = t('update_checking');
+
+      if (!('serviceWorker' in navigator)) {
+        // No SW: just compare embedded version with stored
+        if (state.appVersion && state.appVersion !== APP_VERSION) {
+          if (statusEl) statusEl.textContent = t('update_available', { v: APP_VERSION });
+          if (forceBtn) forceBtn.style.display = 'block';
+          checkForAppUpdate();
+        } else {
+          if (statusEl) statusEl.textContent = t('update_latest', { v: APP_VERSION });
+          if (forceBtn) forceBtn.style.display = 'none';
+        }
+        playSound('check');
+        return;
+      }
+
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (!reg) {
+          if (statusEl) statusEl.textContent = t('update_latest', { v: APP_VERSION });
+          return;
+        }
+        reg.update().then(() => {
+          if (reg.waiting || (reg.installing && reg.installing.state === 'installed')) {
+            if (statusEl) statusEl.textContent = t('update_available', { v: APP_VERSION });
+            if (forceBtn) forceBtn.style.display = 'block';
+            checkForAppUpdate();
+            showAlert(t('update_available', { v: APP_VERSION }), '✨');
+          } else if (state.appVersion && state.appVersion !== APP_VERSION) {
+            if (statusEl) statusEl.textContent = t('update_available', { v: APP_VERSION });
+            if (forceBtn) forceBtn.style.display = 'block';
+            checkForAppUpdate();
+          } else {
+            if (statusEl) statusEl.textContent = t('update_latest', { v: APP_VERSION });
+            if (forceBtn) forceBtn.style.display = 'none';
+            showAlert(t('update_latest', { v: APP_VERSION }), '✅');
+          }
+        }).catch(() => {
+          if (statusEl) statusEl.textContent = t('update_check_fail');
+        });
+      }).catch(() => {
+        if (statusEl) statusEl.textContent = t('update_check_fail');
+      });
+      playSound('click');
+    }
+
+    // ---- Install / Add to Home Screen helpers ----
+    function isAppInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches
+        || window.matchMedia('(display-mode: fullscreen)').matches
+        || window.navigator.standalone === true;
+    }
+
+    function isMobileDevice() {
+      const ua = navigator.userAgent || '';
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
+        || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+    }
+
+    function isIosDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPhone|iPad|iPod/i.test(ua)
+        || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+    }
+
+    function canUseNativeInstall() {
+      return Boolean(deferredInstallPrompt);
+    }
+
+    /** Refresh button labels/visibility on the install prompt modal.
+     *  Native available → primary = Install, secondary = Guide
+     *  Otherwise → primary = Guide only (iOS / no prompt) */
+    function refreshInstallPromptButtons() {
+      const primary = document.getElementById('btn-install-primary');
+      const secondary = document.getElementById('btn-install-guide-secondary');
+      const hint = document.getElementById('install-prompt-mode-hint');
+      const later = document.getElementById('btn-install-later');
+      if (later) later.textContent = t('install_btn_later');
+
+      if (canUseNativeInstall()) {
+        if (primary) primary.textContent = t('install_btn_now');
+        if (secondary) {
+          secondary.style.display = 'block';
+          secondary.textContent = t('install_btn_guide');
+        }
+        if (hint) hint.textContent = t('install_hint_native');
+      } else {
+        if (primary) primary.textContent = t('install_btn_guide');
+        if (secondary) secondary.style.display = 'none';
+        if (hint) {
+          hint.textContent = isIosDevice()
+            ? t('install_hint_ios')
+            : (isMobileDevice() ? t('install_hint_android') : t('install_hint_desktop'));
+        }
+      }
+    }
+
+    function maybeShowInstallPrompt() {
+      if (isAppInstalled() || state.hideInstallPrompt) return;
+      const modal = document.getElementById('modal-install-prompt');
+      if (!modal) return;
+      const chk = document.getElementById('chk-hide-install-prompt');
+      if (chk) chk.checked = false;
+      refreshInstallPromptButtons();
+      modal.classList.add('active');
+    }
+
+    function closeInstallPrompt() {
+      const chk = document.getElementById('chk-hide-install-prompt');
+      if (chk && chk.checked) {
+        state.hideInstallPrompt = true;
+        saveData();
+      }
+      closeModal('modal-install-prompt');
+    }
+
+    function persistHideInstallIfChecked() {
+      const chk = document.getElementById('chk-hide-install-prompt');
+      if (chk && chk.checked) {
+        state.hideInstallPrompt = true;
+        saveData();
+      }
+    }
+
+    /** Primary button: native install if available, otherwise open guide */
+    function handleInstallPrimary() {
+      persistHideInstallIfChecked();
+      closeModal('modal-install-prompt');
+
+      if (canUseNativeInstall()) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null; // can only be used once
+        try {
+          promptEvent.prompt();
+          promptEvent.userChoice.then((choice) => {
+            if (choice && choice.outcome === 'accepted') {
+              state.hideInstallPrompt = true;
+              saveData();
+              showAlert(t('install_success'), '🎉');
+            } else {
+              // User dismissed native dialog — still offer guide next time unless they opted out
+              showAlert(t('install_dismissed'), '📲');
+            }
+          }).catch(() => {
+            openInstallGuide();
+          });
+        } catch (e) {
+          openInstallGuide();
+        }
+        return;
+      }
+
+      // No native prompt: always show the step-by-step guide
+      openInstallGuide();
+    }
+
+    function openInstallGuideFromPrompt() {
+      persistHideInstallIfChecked();
+      closeModal('modal-install-prompt');
+      openInstallGuide();
+    }
+
+    function openInstallGuide() {
+      const content = document.getElementById('install-guide-content');
+      if (!content) return;
+      if (isIosDevice()) {
+        content.innerHTML = t('install_guide_ios');
+      } else if (isMobileDevice()) {
+        content.innerHTML = t('install_guide_android');
+      } else {
+        content.innerHTML = t('install_guide_desktop');
+      }
+      // Ensure title is translated
+      const titleEl = document.querySelector('#modal-install-guide .modal-header h3');
+      if (titleEl) titleEl.textContent = t('install_guide_title');
+      const okBtn = document.querySelector('#modal-install-guide .btn-matcha');
+      if (okBtn) okBtn.textContent = t('install_guide_ok');
+      document.getElementById('modal-install-guide').classList.add('active');
+    }
+
+    function saveStampBonus() {
+      const kid = getActiveKid();
+      if (!kid) return;
+      let val = parseInt(document.getElementById('input-stamp-bonus').value, 10);
+      if (isNaN(val) || val < 0) val = 0;
+      val = Math.min(500, val);
+
+      const oldBonus = getStampBonus(kid);
+      kid.stampBonus = val;
+
+      // If stamp already earned today and the amount changed, adjust the difference
+      if (kid.streakEarned && oldBonus !== val) {
+        const todayStr = getLocalDateStr();
+        const dailyRecord = getDailyRecord(kid, todayStr);
+        const awarded = (typeof dailyRecord.streakBonusAmount === 'number')
+          ? dailyRecord.streakBonusAmount
+          : oldBonus;
+        const diff = val - awarded;
+        if (diff !== 0) {
+          kid.balance = Math.max(0, kid.balance + diff);
+          kid.todayEarned = Math.max(0, kid.todayEarned + diff);
+          dailyRecord.pointsEarned = Math.max(0, (dailyRecord.pointsEarned || 0) + diff);
+          dailyRecord.streakBonusAmount = val;
+          addHistoryLog(kid, t('log_stamp_bonus_adjust'), `${diff > 0 ? '+' : ''}${diff}`);
+        }
+      }
+
+      saveData();
+      renderAll();
+      playSound('check');
+      showAlert(t('alert_stamp_bonus_saved', { n: val, name: kid.name }), '💮');
     }
 
     function checkAutoReset() {
@@ -3743,6 +4160,7 @@
                 <div class="task-badges-row">
                   <span class="freq-badge ${freq}">${escapeHtml(freqLabel)}</span>
                   ${daysBadge ? `<span class="freq-badge" style="background:#F3EEFC;color:#7152BF;">${escapeHtml(daysBadge)}</span>` : ''}
+                  ${task.isKey ? `<span class="freq-badge" style="background:#FFE8E8;color:#C04040;">💮 ${escapeHtml(t('badge_key'))}</span>` : ''}
                   <span class="pts-tag">+${task.points} ${escapeHtml(t('pts_unit'))}</span>
                 </div>
               </div>
@@ -3762,31 +4180,30 @@
       document.getElementById('progress-text').textContent = t('progress_text', { done: visibleDone, total: visibleTotal });
       document.getElementById('today-points-text').textContent = t('today_earned', { pts: kid.todayEarned });
 
-      // Daily stamp (花丸) — uses per-kid target (0 = all)
+      // Daily stamp (花丸) — requires all key tasks (or all daily if none set)
       const stamp = getDailyStampStatus(kid);
       const bonusPill = document.getElementById('daily-bonus-pill');
+      const stampPts = getStampBonus(kid);
 
-      if (stamp.dailyTasks.length === 0) {
+      if (stamp.need === 0) {
         bonusPill.classList.remove('earned');
         bonusPill.textContent = t('daily_bonus_none');
       } else if (kid.streakEarned) {
         bonusPill.classList.add('earned');
-        bonusPill.textContent = t('daily_bonus_earned', { bonus: DAILY_STREAK_BONUS });
+        bonusPill.textContent = t('daily_bonus_earned', { bonus: stampPts });
       } else {
         bonusPill.classList.remove('earned');
-        // Show target when it is not "all"
-        if ((kid.dailyStampTarget || 0) > 0) {
-          bonusPill.textContent = t('daily_bonus_progress_target', {
-            bonus: DAILY_STREAK_BONUS,
+        if (stamp.keyTasks.length > 0) {
+          bonusPill.textContent = t('daily_bonus_progress_key', {
+            bonus: stampPts,
             done: stamp.done,
-            need: stamp.need,
-            total: stamp.dailyTasks.length
+            need: stamp.need
           });
         } else {
           bonusPill.textContent = t('daily_bonus_progress', {
-            bonus: DAILY_STREAK_BONUS,
+            bonus: stampPts,
             done: stamp.done,
-            total: stamp.dailyTasks.length
+            total: stamp.need
           });
         }
       }
@@ -3853,29 +4270,8 @@
         spawnFloatingPoints(anchorEl, `-${task.points}`, false);
       }
 
-      // Daily stamp (花丸) using per-kid target
-      const stamp = getDailyStampStatus(kid);
-
-      if (stamp.allDone && !kid.streakEarned) {
-        kid.streakEarned = true;
-        kid.balance += DAILY_STREAK_BONUS;
-        kid.todayEarned += DAILY_STREAK_BONUS;
-        dailyRecord.pointsEarned = (dailyRecord.pointsEarned || 0) + DAILY_STREAK_BONUS;
-        dailyRecord.streakBonus = true;
-
-        addHistoryLog(kid, t('log_streak_add'), `+${DAILY_STREAK_BONUS}`);
-        playSound('celebrate');
-        triggerConfetti(true);
-        showAlert(t('alert_streak_won', { name: kid.name, bonus: DAILY_STREAK_BONUS }), '💮');
-      } else if (!stamp.allDone && kid.streakEarned) {
-        // Revert stamp bonus if the count drops below the target
-        kid.streakEarned = false;
-        kid.balance = Math.max(0, kid.balance - DAILY_STREAK_BONUS);
-        kid.todayEarned = Math.max(0, kid.todayEarned - DAILY_STREAK_BONUS);
-        dailyRecord.pointsEarned = Math.max(0, (dailyRecord.pointsEarned || 0) - DAILY_STREAK_BONUS);
-        dailyRecord.streakBonus = false;
-        addHistoryLog(kid, t('log_streak_undo'), `-${DAILY_STREAK_BONUS}`);
-      }
+      // Daily stamp (花丸) using key tasks + configurable bonus
+      applyStampEvaluation(kid, dailyRecord, true);
 
       saveData();
       renderAll();
@@ -3947,6 +4343,7 @@
         document.getElementById('input-task-cat').value = task.category;
         document.getElementById('input-task-freq').value = task.frequency || 'daily';
         document.getElementById('input-task-pts').value = task.points;
+        document.getElementById('input-task-iskey').checked = Boolean(task.isKey);
         editingTaskDays = normalizeActiveDays(task.activeDays);
       } else {
         document.getElementById('modal-task-title').textContent = t('modal_task_add');
@@ -3954,6 +4351,7 @@
         document.getElementById('input-task-cat').value = 'Morning';
         document.getElementById('input-task-freq').value = 'daily';
         document.getElementById('input-task-pts').value = 5;
+        document.getElementById('input-task-iskey').checked = false;
         editingTaskDays = ALL_DAYS.slice();
       }
 
@@ -3970,6 +4368,7 @@
       const frequency = document.getElementById('input-task-freq').value;
       const points = Math.max(1, Math.min(500, parseInt(document.getElementById('input-task-pts').value, 10) || 5));
       const activeDays = normalizeActiveDays(editingTaskDays);
+      const isKey = Boolean(document.getElementById('input-task-iskey').checked);
 
       if (!name) return showAlert(t('alert_enter_task_name'), '⚠️');
       if (activeDays.length === 0) return showAlert(t('task_days_none_warn'), '⚠️');
@@ -3984,6 +4383,7 @@
           task.frequency = frequency;
           task.points = points;
           task.activeDays = activeDays;
+          task.isKey = isKey;
         }
       } else {
         kid.tasks.push({
@@ -3995,9 +4395,15 @@
           frequency: frequency,
           points: points,
           checked: false,
-          activeDays: activeDays
+          activeDays: activeDays,
+          isKey: isKey
         });
       }
+
+      // Re-evaluate stamp immediately when key status changes
+      const todayStr = getLocalDateStr();
+      const dailyRecord = getDailyRecord(kid, todayStr);
+      applyStampEvaluation(kid, dailyRecord, false);
 
       editingTaskId = null;
       saveData();
@@ -4013,6 +4419,7 @@
       if (!task) return;
       showConfirm(t('confirm_delete_task', { name: getItemName(task) }), () => {
         kid.tasks = kid.tasks.filter(item => item.id !== id);
+        reevaluateStamp(kid);
         saveData();
         renderAll();
       }, '🗑️');
@@ -4172,9 +4579,12 @@
       `;
 
       if (rec && rec.streakBonus) {
+        const bonusAmt = (typeof rec.streakBonusAmount === 'number' && rec.streakBonusAmount > 0)
+          ? rec.streakBonusAmount
+          : null;
         html += `
           <div style="background:var(--matcha-soft); border:2px solid #B4E5CC; color:#267750; padding:10px 14px; border-radius:14px; margin-bottom:14px; font-size:15px; font-weight:800; text-align:center;">
-            ${escapeHtml(t('cal_day_streak_tag'))}
+            ${escapeHtml(t('cal_day_streak_tag'))}${bonusAmt != null ? ` (+${bonusAmt})` : ''}
           </div>
         `;
       }
@@ -4467,8 +4877,10 @@
         bal: activeKid.balance
       });
 
-      const stampInput = document.getElementById('input-stamp-target');
-      if (stampInput) stampInput.value = activeKid.dailyStampTarget || 0;
+      renderKeyTasksList(activeKid);
+
+      const bonusInput = document.getElementById('input-stamp-bonus');
+      if (bonusInput) bonusInput.value = getStampBonus(activeKid);
 
       const list = document.getElementById('settings-kids-list');
       list.innerHTML = '';
@@ -4500,12 +4912,24 @@
         manualEl.innerHTML = t('user_manual_html');
       }
 
-      // Version display
+      // Version display + update status
       const verEl = document.getElementById('app-version-display');
       if (verEl) {
         verEl.textContent = state.lang === 'en'
           ? `Version ${APP_VERSION}`
           : `版本 Version ${APP_VERSION}`;
+      }
+      const statusEl = document.getElementById('app-update-status');
+      const forceBtn = document.getElementById('btn-force-update');
+      const checkBtn = document.getElementById('btn-check-update');
+      if (checkBtn) checkBtn.textContent = t('btn_check_update');
+      if (forceBtn) forceBtn.textContent = t('btn_force_update');
+      if (state.appVersion && state.appVersion !== APP_VERSION) {
+        if (statusEl) statusEl.textContent = t('update_available', { v: APP_VERSION });
+        if (forceBtn) forceBtn.style.display = 'block';
+      } else {
+        if (statusEl) statusEl.textContent = t('update_latest', { v: APP_VERSION });
+        if (forceBtn) forceBtn.style.display = 'none';
       }
 
       // Bug report button label
@@ -4516,8 +4940,12 @@
     }
 
     function openBugReport() {
-      showAlert(t('bug_report_placeholder'), '🐛');
-      // Future: window.open('https://forms.gle/YOUR_FORM_ID', '_blank');
+      const formUrl = 'https://docs.google.com/forms/d/e/1FAIpQLScsZTe_Pnv_toJLNdIhQB7UhbytBA857QHeXPcsw_u_TnrbDA/viewform?usp=send_form';
+      try {
+        window.open(formUrl, '_blank', 'noopener,noreferrer');
+      } catch (e) {
+        showAlert(t('bug_report_placeholder') + '\n\n' + formUrl, '🐛');
+      }
     }
 
     function openKidFormModal(kidId) {
@@ -4646,45 +5074,106 @@
       showAlert(t('alert_pts_updated', { name: kid.name }), '🪙');
     }
 
-    function saveStampTarget() {
-      const kid = getActiveKid();
+    /** Apply or revert the 花丸 stamp bonus. Stores the awarded amount on the daily record
+     *  so changing the configured bonus later can still reverse the correct amount. */
+    function applyStampEvaluation(kid, dailyRecord, showWinAlert) {
       if (!kid) return;
-      let val = parseInt(document.getElementById('input-stamp-target').value, 10);
-      if (isNaN(val) || val < 0) val = 0;
-      val = Math.min(30, val);
-      kid.dailyStampTarget = val;
-      // Re-evaluate stamp immediately in case the new target is already met / no longer met
+      if (!dailyRecord) {
+        dailyRecord = getDailyRecord(kid, getLocalDateStr());
+      }
       const stamp = getDailyStampStatus(kid);
-      const todayStr = getLocalDateStr();
-      const dailyRecord = getDailyRecord(kid, todayStr);
+      const bonus = getStampBonus(kid);
 
       if (stamp.allDone && !kid.streakEarned) {
         kid.streakEarned = true;
-        kid.balance += DAILY_STREAK_BONUS;
-        kid.todayEarned += DAILY_STREAK_BONUS;
-        dailyRecord.pointsEarned = (dailyRecord.pointsEarned || 0) + DAILY_STREAK_BONUS;
+        kid.balance += bonus;
+        kid.todayEarned += bonus;
+        dailyRecord.pointsEarned = (dailyRecord.pointsEarned || 0) + bonus;
         dailyRecord.streakBonus = true;
-        addHistoryLog(kid, t('log_streak_add'), `+${DAILY_STREAK_BONUS}`);
+        dailyRecord.streakBonusAmount = bonus;
+        addHistoryLog(kid, t('log_streak_add'), `+${bonus}`);
         playSound('celebrate');
         triggerConfetti(true);
+        if (showWinAlert) {
+          showAlert(t('alert_streak_won', { name: kid.name, bonus }), '💮');
+        }
       } else if (!stamp.allDone && kid.streakEarned) {
+        const prev = (typeof dailyRecord.streakBonusAmount === 'number')
+          ? dailyRecord.streakBonusAmount
+          : bonus;
         kid.streakEarned = false;
-        kid.balance = Math.max(0, kid.balance - DAILY_STREAK_BONUS);
-        kid.todayEarned = Math.max(0, kid.todayEarned - DAILY_STREAK_BONUS);
-        dailyRecord.pointsEarned = Math.max(0, (dailyRecord.pointsEarned || 0) - DAILY_STREAK_BONUS);
+        kid.balance = Math.max(0, kid.balance - prev);
+        kid.todayEarned = Math.max(0, kid.todayEarned - prev);
+        dailyRecord.pointsEarned = Math.max(0, (dailyRecord.pointsEarned || 0) - prev);
         dailyRecord.streakBonus = false;
-        addHistoryLog(kid, t('log_streak_undo'), `-${DAILY_STREAK_BONUS}`);
+        dailyRecord.streakBonusAmount = 0;
+        addHistoryLog(kid, t('log_streak_undo'), `-${prev}`);
         playSound('uncheck');
+      }
+    }
+
+    function reevaluateStamp(kid) {
+      if (!kid) return;
+      applyStampEvaluation(kid, getDailyRecord(kid, getLocalDateStr()), false);
+    }
+
+    function renderKeyTasksList(kid) {
+      const listEl = document.getElementById('key-tasks-list');
+      const selectEl = document.getElementById('select-add-key-task');
+      if (!listEl || !selectEl || !kid) return;
+
+      const keyTasks = kid.tasks.filter(t => Boolean(t.isKey));
+      if (keyTasks.length === 0) {
+        listEl.innerHTML = `<div style="padding:12px; background:var(--bg-cream); border-radius:12px; font-size:13px; font-weight:700; color:var(--text-muted); text-align:center;" data-i18n-dynamic="set_stamp_empty">${escapeHtml(t('set_stamp_empty'))}</div>`;
       } else {
-        playSound('check');
+        listEl.innerHTML = keyTasks.map(task => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:#FFF; border:2px solid var(--border-warm); border-radius:12px; margin-bottom:8px;">
+            <div style="font-size:14px; font-weight:800; flex:1; min-width:0;">
+              <span style="margin-right:4px;">💮</span>${escapeHtml(getItemName(task))}
+              <span style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-top:2px;">
+                ${escapeHtml(task.category)} · ${escapeHtml(t('freq_' + (task.frequency || 'daily')))}
+              </span>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeKeyTask('${task.id}')" title="${escapeHtml(t('btn_remove_key'))}">✕</button>
+          </div>
+        `).join('');
       }
 
+      // Populate "add" select with non-key tasks
+      const nonKey = kid.tasks.filter(t => !t.isKey);
+      selectEl.innerHTML = nonKey.length === 0
+        ? `<option value="">${escapeHtml(t('set_stamp_no_more'))}</option>`
+        : `<option value="">${escapeHtml(t('set_stamp_select_ph'))}</option>` +
+          nonKey.map(t => `<option value="${t.id}">${escapeHtml(getItemName(t))}</option>`).join('');
+    }
+
+    function addKeyTaskFromSelect() {
+      const kid = getActiveKid();
+      if (!kid) return;
+      const selectEl = document.getElementById('select-add-key-task');
+      const id = selectEl && selectEl.value;
+      if (!id) return;
+      const task = kid.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.isKey = true;
+      reevaluateStamp(kid);
       saveData();
       renderAll();
-      const msg = val === 0
-        ? t('alert_stamp_all')
-        : t('alert_stamp_target', { n: val, name: kid.name });
-      showAlert(msg, '💮');
+      playSound('check');
+      showAlert(t('alert_key_added', { name: getItemName(task) }), '💮');
+    }
+
+    function removeKeyTask(taskId) {
+      const kid = getActiveKid();
+      if (!kid) return;
+      const task = kid.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.isKey = false;
+      reevaluateStamp(kid);
+      saveData();
+      renderAll();
+      playSound('uncheck');
+      showAlert(t('alert_key_removed', { name: getItemName(task) }), '💮');
     }
 
     // =========================================================================
@@ -4747,7 +5236,8 @@
               soundEnabled: parsed.soundEnabled !== false,
               pinHash: isValidSha256(parsed.pinHash) ? parsed.pinHash : state.pinHash,
               activeKidId: parsed.activeKidId || parsed.kids[0].id,
-              kids: parsed.kids.map(normalizeKidObject)
+              kids: parsed.kids.map(normalizeKidObject),
+              hideInstallPrompt: Boolean(parsed.hideInstallPrompt)
             };
             if (!isValidSha256(migratedState.pinHash)) isLegacyPin = true;
           }
@@ -4779,7 +5269,8 @@
               soundEnabled: true,
               pinHash: isValidSha256(state.pinHash) ? state.pinHash : '',
               activeKidId: migratedKid.id,
-              kids: [migratedKid]
+              kids: [migratedKid],
+              hideInstallPrompt: false
             };
             isLegacyPin = true;
           }
@@ -4838,7 +5329,8 @@
           soundEnabled: true,
           pinHash: '',
           activeKidId: null,
-          kids: []
+          kids: [],
+          hideInstallPrompt: false
         };
         wizardRestoredLegacyState = null;
 
@@ -4862,6 +5354,11 @@
       if (btn) btn.classList.add('active');
 
       renderAll();
+
+      // After unlocking parent settings, gently invite install (once, unless dismissed)
+      if (tabId === 'settings') {
+        setTimeout(() => maybeShowInstallPrompt(), 350);
+      }
     }
 
     function renderAll() {
@@ -4907,6 +5404,24 @@
           console.warn('Service Worker registration failed:', err);
         });
     }
+
+    // Capture native install prompt (Chrome / Edge / Samsung Internet)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      // If the install modal is already open, switch primary button to "Install now"
+      const modal = document.getElementById('modal-install-prompt');
+      if (modal && modal.classList.contains('active')) {
+        refreshInstallPromptButtons();
+      }
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      state.hideInstallPrompt = true;
+      saveData();
+      closeModal('modal-install-prompt');
+      closeModal('modal-install-guide');
+    });
 
     window.onload = function() {
       resizeConfettiCanvas();
